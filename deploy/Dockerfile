@@ -107,8 +107,8 @@ RUN ruby /tmp/patch-embedded-signup.rb && rm /tmp/patch-embedded-signup.rb
 # ── Etiquetas restritas por usuário ──────────────────────────────────────────
 # Regra de dado nos custom_attributes da conta (etiquetas_restritas: padrão +
 # ids de usuário). Índice de etiquetas filtra; gravação preserva o que o
-# usuário não pode ver. Pedido do Leonardo (26/out/2026): na Dagostino, toda
-# etiqueta com "corp" só para o Roberto. Derruba o build se as âncoras sumirem.
+# usuário não pode ver. Pedido do Leonardo (26/out/2026): num cliente, toda
+# etiqueta com "corp" só para um usuário. Derruba o build se as âncoras sumirem.
 COPY deploy/patch-etiquetas-restritas.rb /tmp/patch-etiquetas-restritas.rb
 RUN ruby /tmp/patch-etiquetas-restritas.rb && rm /tmp/patch-etiquetas-restritas.rb
 

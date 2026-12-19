@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Piloto "caixa Equipe" na conta 4 do Desk (Dagostino): caixa API sem canal externo + 3 salas (conversas) com participantes.
+# Piloto "caixa Equipe" na conta 4 do Desk: caixa API sem canal externo + 3 salas (conversas) com participantes.
 # Roda no apollo-prod com o token em variavel de ambiente T (nunca impresso). Idempotente: reaproveita caixa/sala pelo nome.
 import json, os, urllib.request
 B = "https://app.apollodesk.com.br/api/v1/accounts/4"

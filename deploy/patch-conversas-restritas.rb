@@ -5,8 +5,8 @@
 # --------------------------------
 # "Não era para nenhum vendedor poder ver mensagens que não estão atribuídas a ele."
 # Vale para o WhatsApp; no Instagram e no e-mail quem tem acesso à caixa continua podendo
-# responder qualquer conversa aberta. Só administradores enxergam tudo. Começa na
-# Dagostino; os outros clientes são os próximos.
+# responder qualquer conversa aberta. Só administradores enxergam tudo. Começa em
+# um cliente; os outros são os próximos.
 # O Chatwoot não tem isso na edição MIT: todo membro da caixa vê todas as conversas dela
 # (a Enterprise tem papéis personalizados, que não usamos).
 #
@@ -33,7 +33,7 @@
 # CLASSE "VISÃO AMPLA" (APOLLO-438, 18/nov/2026)
 # ----------------------------------------------
 # "Classe intermediária no Desk, sem acesso de administrador, mas com visualização ampla
-# das conversas" — começa no time corporativo da Dagostino (vendedoras 1 a 4).
+# das conversas" — começa no time corporativo de um cliente.
 # Vale para quem está num TIME marcado na regra (o jeito normal: o administrador da conta
 # põe e tira gente em Configurações → Times, sem servidor) ou numa lista de ids de usuário:
 #   account.custom_attributes['conversas_restritas'] =

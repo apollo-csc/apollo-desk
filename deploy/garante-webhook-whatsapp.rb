@@ -13,7 +13,7 @@
 # Meta entrega a mensagem no callback de NÍVEL DE APP — que aponta para o
 # endereço do número da Apollo — e o Desk descarta por não bater o telefone da
 # URL. Sintoma: "mandei mensagem e não caiu no Desk", sem erro em lugar nenhum.
-# Foi assim com a primeira caixa da Dagostino (canal 3, +15554727257).
+# Foi assim com a primeira caixa criada por esse caminho.
 #
 # O caminho manual (formulário) faz os dois passos sozinho, mas estoura o
 # rack-timeout de 15 s e deixa o canal sem webhook (ver README). Então o guarda

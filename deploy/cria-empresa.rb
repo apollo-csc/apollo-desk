@@ -2,7 +2,7 @@
 #
 # Rodar:
 #   docker cp deploy/cria-empresa.rb apollo-desk-rails:/tmp/
-#   docker exec -e EMPRESA="CD Tech" -e ADMIN_EMAIL="fulano@cdtech-edu.com.br" \
+#   docker exec -e EMPRESA="Cliente Exemplo" -e ADMIN_EMAIL="fulano@exemplo.com.br" \
 #               -e ADMIN_NOME="Fulano de Tal" \
 #               apollo-desk-rails bundle exec rails runner /tmp/cria-empresa.rb
 #
