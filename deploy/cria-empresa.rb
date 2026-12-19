@@ -2,6 +2,8 @@
 #
 # Rodar:
 #   docker cp deploy/cria-empresa.rb apollo-desk-rails:/tmp/
+#   docker cp deploy/admins-gerais.rb apollo-desk-rails:/tmp/
+#   docker cp <lista>.json apollo-desk-rails:/tmp/admins-gerais.json   # ver deploy/admins-gerais.rb
 #   docker exec -e EMPRESA="Cliente Exemplo" -e ADMIN_EMAIL="fulano@exemplo.com.br" \
 #               -e ADMIN_NOME="Fulano de Tal" \
 #               apollo-desk-rails bundle exec rails runner /tmp/cria-empresa.rb
@@ -25,6 +27,14 @@
 empresa = ENV['EMPRESA'].presence or abort 'ERRO: defina EMPRESA="Nome do Cliente"'
 admin_email = ENV['ADMIN_EMAIL'].presence
 admin_nome  = ENV['ADMIN_NOME'].presence
+
+# A lista de administradores gerais vem de um arquivo. Confere ANTES de criar a
+# empresa: se ele faltar, para aqui, em vez de deixar a empresa pela metade.
+caminho_admins = File.expand_path('admins-gerais.rb', __dir__)
+abort 'ERRO: admins-gerais.rb não está ao lado deste script. Nenhuma empresa foi criada.' unless File.exist?(caminho_admins)
+$admins_gerais_so_confere = true
+load caminho_admins
+$admins_gerais_so_confere = false
 
 puts "── criando a empresa: #{empresa} ──────────"
 
@@ -69,14 +79,8 @@ end
 # Empresa nova nasce com eles. Sem isto, a próxima empresa seria criada sem os
 # admins gerais e ninguém notaria até alguém precisar entrar — e aí seria um
 # "por que eu não consigo ver a conta do cliente?" sem causa aparente.
-caminho_admins = File.expand_path('admins-gerais.rb', __dir__)
-if File.exist?(caminho_admins)
-  puts
-  load caminho_admins
-else
-  puts
-  puts '  ⚠️ admins-gerais.rb não encontrado ao lado — rode-o à parte.'
-end
+puts
+load caminho_admins
 
 # ── Conferência pelo BANCO, não pelo exit code ──────────────────────────────
 puts

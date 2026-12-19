@@ -1,7 +1,7 @@
 # ApolloDesk — prova que o envio de e-mail FUNCIONA de verdade.
 #
-# Rodar:  docker exec apollo-desk-rails bundle exec rails runner /tmp/testa-smtp.rb
-#         (opcional) PARA=alguem@dominio.com para escolher o destinatário
+# Rodar:  docker exec -e PARA=alguem@exemplo.com.br apollo-desk-rails bundle exec rails runner /tmp/testa-smtp.rb
+#         PARA é obrigatório: a caixa que vai receber a mensagem de teste
 #
 # POR QUE ESTE SCRIPT EXISTE
 # --------------------------
@@ -10,7 +10,7 @@
 # "convite enviado" na tela e o e-mail nunca sai. É a falha silenciosa padrão
 # desta stack. A única prova é entregar uma mensagem.
 
-destino = ENV['PARA'].presence || 'leonardo@apollosolution.com.br'
+destino = ENV['PARA'].presence or abort 'ERRO: defina PARA=<e-mail que vai receber o teste>. Nada foi enviado.'
 cfg = ActionMailer::Base.smtp_settings
 
 puts '── configuração em uso ────────────────────'

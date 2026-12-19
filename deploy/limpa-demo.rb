@@ -38,8 +38,8 @@ demo_contatos.find_each(&:destroy!)
 # O estrago não é cosmético: o CONTADOR da Caixa de Entrada soma as linhas e
 # continua marcando "11 não lidas", mas UM item que não consegue resolver a
 # conversa derruba a renderização da lista inteira — a tela fica vazia com o
-# badge cheio, e não há erro visível para explicar. Foi exatamente o que o
-# Leonardo viu.
+# badge cheio, e não há erro visível para explicar. Foi exatamente o que
+# a direção viu.
 orfas = Notification.where(primary_actor_type: 'Conversation')
                     .where.not(primary_actor_id: Conversation.select(:id))
 puts "  notificações órfãs removidas: #{orfas.count}" if orfas.any?

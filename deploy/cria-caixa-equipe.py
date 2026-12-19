@@ -1,8 +1,55 @@
 # -*- coding: utf-8 -*-
-# Piloto "caixa Equipe" na conta 4 do Desk: caixa API sem canal externo + 3 salas (conversas) com participantes.
+# Piloto "caixa Equipe" no Desk: caixa API sem canal externo + salas (conversas) com participantes.
 # Roda no apollo-prod com o token em variavel de ambiente T (nunca impresso). Idempotente: reaproveita caixa/sala pelo nome.
-import json, os, urllib.request
-B = "https://app.apollodesk.com.br/api/v1/accounts/4"
+#
+# A conta, as salas e os ids de usuario NAO ficam no repositorio: vem de um arquivo JSON, que precisa existir antes do uso.
+#   Modelo:  deploy/caixa-equipe.exemplo.json (os zeros sao para trocar; com eles o script recusa o arquivo)
+#   Caminho: variavel CAIXA_EQUIPE_ARQUIVO; sem ela, caixa-equipe.json ao lado deste script (ignorado pelo Git)
+# Permissao restrita: so quem roda o script precisa ler (chmod 600).
+# Arquivo ausente ou incompleto: para com erro antes de qualquer chamada ao Desk.
+# O nome da sala e a chave: nome diferente do que ja existe no Desk cria outra sala.
+import json, os, sys, urllib.request
+
+ARQUIVO = os.environ.get("CAIXA_EQUIPE_ARQUIVO") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "caixa-equipe.json")
+
+def para(motivo):
+    sys.exit("ERRO: %s\nArquivo: %s\nModelo: deploy/caixa-equipe.exemplo.json. Nenhuma chamada foi feita ao Desk." % (motivo, ARQUIVO))
+
+def id_valido(v):
+    return type(v) is int and v > 0
+
+def le_config():
+    try:
+        with open(ARQUIVO, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except FileNotFoundError:
+        para("o arquivo de configuracao nao existe")
+    except OSError as e:
+        para("nao foi possivel ler o arquivo (%s)" % type(e).__name__)
+    except ValueError:
+        para("o arquivo nao e um JSON valido em UTF-8")
+    if not isinstance(cfg, dict) or not id_valido(cfg.get("conta")):
+        para('"conta" precisa ser o numero da conta, maior que zero')
+    salas = cfg.get("salas")
+    if not isinstance(salas, list) or not salas:
+        para('"salas" precisa ter pelo menos uma sala')
+    lidas = []
+    for n, sala in enumerate(salas, 1):
+        nome = sala.get("nome") if isinstance(sala, dict) else None
+        if not isinstance(nome, str) or not nome.strip() or nome != nome.strip():
+            para('sala %d: "nome" vazio ou com espaco sobrando' % n)
+        if nome in [x for x, _ in lidas]:
+            para('sala %d: "nome" repetido' % n)
+        usuarios = sala.get("usuarios")
+        if not isinstance(usuarios, list) or not usuarios or not all(id_valido(u) for u in usuarios):
+            para('sala %d: "usuarios" precisa ter ids maiores que zero' % n)
+        lidas.append((nome, usuarios))
+    return cfg["conta"], lidas
+
+CONTA, SALAS = le_config()
+if not os.environ.get("T"):
+    para("falta o token na variavel de ambiente T")
+B = "https://app.apollodesk.com.br/api/v1/accounts/%d" % CONTA
 H = {"Api-Access-Token": os.environ["T"], "Content-Type": "application/json"}
 
 def api(method, path, body=None):
@@ -12,11 +59,6 @@ def api(method, path, body=None):
         raw = r.read().decode("utf-8")
     return json.loads(raw) if raw.strip() else {}
 
-SALAS = [
-    ("Sala Corporativo", [23, 33, 34, 35]),
-    ("Sala Loja e Cafeteria", [26, 38, 47, 36]),
-    ("Sala Administrativo", [27, 28, 63, 29, 30, 31, 48, 49, 32, 22]),
-]
 membros = sorted({u for _, us in SALAS for u in us})
 
 caixas = api("GET", "/inboxes")["payload"]
