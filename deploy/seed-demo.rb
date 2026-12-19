@@ -1,7 +1,7 @@
 # ApolloDesk — povoa o lab com dados de demonstração para navegar e avaliar o produto.
 #
-# Rodar:   docker exec apollo-desk-rails bundle exec rails runner /tmp/seed-demo.rb
-#          (opcional) -e ADMIN_EMAIL=<e-mail> escolhe o administrador; sem ele, o primeiro usuário
+# Rodar:   docker exec -e ADMIN_EMAIL=alguem@exemplo.com.br apollo-desk-rails bundle exec rails runner /tmp/seed-demo.rb
+#          ADMIN_EMAIL é obrigatório: um usuário que já existe, que vai receber conversas de exemplo
 # Limpar:  docker exec apollo-desk-rails bundle exec rails runner /tmp/limpa-demo.rb
 #
 # TUDO que este script cria leva additional_attributes['demo'] = true (ou o
@@ -20,9 +20,8 @@
 account = Account.first
 raise 'Nenhuma conta encontrada — faça o onboarding primeiro.' if account.nil?
 
-admin_email = ENV['ADMIN_EMAIL'].presence
-admin = admin_email ? User.find_by(email: admin_email) : User.first
-raise 'Nenhum usuário encontrado.' if admin.nil?
+admin_email = ENV['ADMIN_EMAIL'].presence or abort 'ERRO: defina ADMIN_EMAIL=<e-mail de um usuário que já existe>. Nada foi criado.'
+admin = User.find_by(email: admin_email) or abort 'ERRO: nenhum usuário com o e-mail de ADMIN_EMAIL. Nada foi criado.'
 
 puts "Conta: #{account.name} (##{account.id}) · admin: #{admin.name}"
 DEMO = { 'demo' => true }.freeze

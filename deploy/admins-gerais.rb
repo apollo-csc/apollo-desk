@@ -8,6 +8,7 @@
 # A LISTA NÃO FICA NO REPOSITÓRIO: vem de um arquivo JSON, que precisa existir
 # antes do uso. Modelo: deploy/admins-gerais.exemplo.json. Caminho: variável
 # ADMINS_GERAIS_ARQUIVO; sem ela, admins-gerais.json ao lado deste script.
+# Permissão restrita: só quem roda o script precisa ler (chmod 600).
 # Arquivo ausente ou incompleto: para com erro antes de mexer no banco. Só
 # aceita e-mail @apollosolution.com.br, porque quem está na lista vira
 # administrador de todas as empresas (e o modelo sem editar é recusado).

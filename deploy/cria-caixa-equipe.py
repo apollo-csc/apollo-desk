@@ -5,6 +5,7 @@
 # A conta, as salas e os ids de usuario NAO ficam no repositorio: vem de um arquivo JSON, que precisa existir antes do uso.
 #   Modelo:  deploy/caixa-equipe.exemplo.json (os zeros sao para trocar; com eles o script recusa o arquivo)
 #   Caminho: variavel CAIXA_EQUIPE_ARQUIVO; sem ela, caixa-equipe.json ao lado deste script (ignorado pelo Git)
+# Permissao restrita: so quem roda o script precisa ler (chmod 600).
 # Arquivo ausente ou incompleto: para com erro antes de qualquer chamada ao Desk.
 # O nome da sala e a chave: nome diferente do que ja existe no Desk cria outra sala.
 import json, os, sys, urllib.request
