@@ -65,7 +65,8 @@ COPY brand/icons/ /app/public/
 # Vem ANTES do login, que usa as variáveis.
 # A Geist não está no repositório: ponha geist.woff2 e geist-mono.woff2 em brand/fontes/
 # antes do build. Sem eles, o injeta-tema.rb para a montagem.
-COPY brand/tema/ /app/public/apollo-tema/
+# Só os .css: o LEIA-ME.md é documentação e não vai para a pasta pública.
+COPY brand/tema/*.css /app/public/apollo-tema/
 COPY brand/fontes/ /app/public/fontes/
 COPY brand/marca/ /app/public/marca/
 COPY deploy/injeta-tema.rb /tmp/injeta-tema.rb

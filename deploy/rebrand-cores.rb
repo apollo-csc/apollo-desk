@@ -25,9 +25,10 @@
 #    master (função `verde`). O cliente final não vê mudança nenhuma.
 #    Os arquivos públicos saem do manifesto do Vite (entradas e tudo o que elas
 #    importam), não de uma lista de nomes com hash.
-#    Também ficam na regra anterior, dentro do painel, as duas coisas que decidem
-#    a cor do widget: a paleta do seletor de cor e a cor padrão de caixa nova
-#    de site (`channelWidgetColor`).
+#    Também ficam na regra anterior, dentro do painel, as cores que o painel grava
+#    e o cliente final vê: no widget, a paleta do seletor de cor e a cor padrão de
+#    caixa nova de site (`channelWidgetColor`); na central de ajuda, a cor inicial
+#    de central nova e as cores do ícone de categoria.
 #
 # O GUARDA CONTINUA: no fim, qualquer azul do Chatwoot que sobrar em css/js
 # reprova a montagem. A única cor de matiz azul aceita é a que este script gerou
@@ -291,9 +292,18 @@ PUBLICOS = ENTRADAS_PUBLICAS.each_with_object(Set.new) { |e, s| fecho(e, s) }
                             .map { |f| File.basename(f) }.to_set.freeze
 publico = ->(arq) { PUBLICOS.include?(File.basename(arq)) }
 
-# Dentro do painel, o que decide a cor do widget fica na regra pública:
-# paleta do seletor de cor (lista de 11 ou mais "#rrggbb") e cor padrão de caixa nova.
-PROTEGIDOS = [/\[(?:"#\h{6}",){10,}"#\h{6}"\]/, /channelWidgetColor:"#\h{6}"/].freeze
+# Dentro do painel, a cor que é gravada e aparece para o cliente final fica na regra
+# pública. Cada trecho tem de ser achado na montagem; se sumir, ela para (ver abaixo).
+PROTEGIDOS = [
+  # paleta do seletor de cor (lista de 11 ou mais "#rrggbb")
+  /\[(?:"#\h{6}",){10,}"#\h{6}"\]/,
+  # cor padrão de caixa nova de site
+  /channelWidgetColor:"#\h{6}"/,
+  # cor inicial de central de ajuda nova (CreatePortalDialog)
+  /avatarBlobId\|\|null,color:"#\h{6}"/,
+  # paleta do ícone de categoria e, logo depois, a cor inicial dele (emoji-icon-picker)
+  /\[(?:\{name:"[A-Z]+",value:"#\h{6}"\},){5,}\{name:"[A-Z]+",value:"#\h{6}"\}\],[\w$]+="#\h{6}"/
+].freeze
 
 trocas = Hash.new(0)
 total = 0
@@ -367,6 +377,8 @@ unless SO_CONFERIR
   abort "ERRO: so #{total} trocas. A paleta do Chatwoot provavelmente mudou nesta versao." if total < 300
   abort 'ERRO: paleta do seletor de cor não encontrada no painel.' if achados_protegidos[0].zero?
   abort "ERRO: cor padrão do widget achada #{achados_protegidos[1]} vezes (esperava 1)." unless achados_protegidos[1] == 1
+  abort "ERRO: cor inicial da central de ajuda achada #{achados_protegidos[2]} vezes (esperava 1)." unless achados_protegidos[2] == 1
+  abort "ERRO: cores do ícone de categoria achadas #{achados_protegidos[3]} vezes (esperava 1)." unless achados_protegidos[3] == 1
 
   File.write(REGISTRO, JSON.pretty_generate(
     'origem' => ORIGEM,
