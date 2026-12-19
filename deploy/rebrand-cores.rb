@@ -1,33 +1,38 @@
-# ApolloDesk — troca a paleta AZUL do Chatwoot pelo VERDE da Apollo.
+# ApolloDesk: troca a paleta AZUL do Chatwoot pelo ROYAL do padrão Apollo.
 #
 # Roda no BUILD da imagem derivada (ver Dockerfile), nunca no container em
 # execução: mudança feita no container some no primeiro `pull` e não fica em
 # lugar nenhum do git.
 #
-# POR QUE NÃO É UM `sed`
-# ----------------------
-# A primeira versão era. Ela trocava uma lista fixa de 6 valores e falhou em
-# duas frentes:
+# POR QUE EXISTE, SE HÁ O brand/tema/tema-apollo.css
+# --------------------------------------------------
+# O tema troca as VARIÁVEIS. Mas a paleta do Chatwoot também vive em valores
+# literais, centenas deles, nos .css e .js compilados (#2781f6, #2781f61a,
+# #086de0, #9bc3fc...). Este script cuida desses, regra a regra: identifica azul
+# por MATIZ, não por lista fixa, e escolhe o royal do tema claro ou do escuro
+# conforme o seletor.
 #
-#   1. A paleta do Chatwoot tem MUITO mais que 6 azuis (#086de0, #1073e9,
-#      #1284e7, #9bc3fc, #daecff, #d6e1ff...). Sobrava azul em texto e ícone.
-#   2. `sed` não sabe em QUE REGRA está. E o tema escuro precisa de um verde
-#      diferente do tema claro: no claro o verde tem de ser escuro para o texto
-#      branco ser legível; no escuro, o verde tem de ser o CLARO da marca
-#      (#2FE68C), senão some no fundo preto.
-#
-# Este script varre regra a regra, identifica azul por MATIZ (não por lista
-# fixa) e escolhe o verde conforme a regra seja de tema claro ou escuro.
-#
-# ⚠️ ATRELADO À TAG DA IMAGEM — o compose fixa chatwoot/chatwoot:v4.17.1.
+# ⚠️ ATRELADO À TAG DA IMAGEM: o compose fixa chatwoot/chatwoot:v4.17.1.
+
+require 'set'
 
 ASSETS = '/app/public/vite/assets'.freeze
 
-# Matiz do verde Apollo: #2FE68C e #0A7D47 estão ambos em ~151°.
-MATIZ_VERDE = 151.0
-# Saturação/luminosidade alvo do verde claro da marca (#2FE68C).
-SAT_MARCA = 0.785
-LUM_MARCA = 0.543
+# Royal do padrão Apollo: --primary do tema claro e do tema escuro, lidos da base.
+BASE = '/app/public/apollo-tema/apollo-puro.css'.freeze
+ROYAIS = File.read(BASE).scan(/--primary:\s*#(\h{6});/).flatten.map { |c| c.scan(/../).map(&:hex).freeze }
+abort "ERRO: esperava --primary claro e escuro em #{BASE}." unless ROYAIS.size == 2
+ROYAL_CLARO, ROYAL_ESCURO = ROYAIS
+MATIZ_ROYAL = 229.0
+SAT_ROYAL = 0.81
+
+# Os azuis principais do Chatwoot. Estes viram o royal EXATO, não um tom parecido.
+PRINCIPAIS = [[0x27, 0x81, 0xf6], [0x1f, 0x93, 0xff]].freeze
+
+# ⚠️ O royal (229°) cai dentro da própria faixa de "azul" que procuramos. Sem
+# guardar o que já foi gerado, a segunda passada trocaria a cor de novo e o
+# guarda do fim acusaria como sobra o que é resultado.
+GERADAS = Set.new([ROYAL_CLARO, ROYAL_ESCURO])
 
 def rgb_para_hsl(r, g, b)
   r /= 255.0; g /= 255.0; b /= 255.0
@@ -61,54 +66,39 @@ end
 #
 # O intervalo é fechado de propósito. Acima de 230° começam as marcas de
 # TERCEIRO que aparecem dentro do produto (Linear #5e6ad2 em 234°, Instagram
-# #833ab4, #6958ad) — repintar essas de verde seria erro, não rebrand. O teto
+# #833ab4, #6958ad) — repintar essas seria erro, não rebrand. O teto
 # foi baixado de 235° para 230° justamente porque o Linear passou na primeira
 # rodada; os azuis do Chatwoot ficam todos em ~210°, bem longe da borda. E o corte de
 # saturação em 0.30 protege os CINZAS AZULADOS da interface (#374151, #73879c),
-# que são texto e borda neutros: pintá-los de verde deixaria a tela doente.
+# que são texto e borda neutros: pintá-los de royal deixaria a tela doente.
 #
 # ⚠️ A saturação HSL sozinha NÃO basta, e isso quase estragou a tela: o
 # cinza-quase-preto #111827 (Tailwind gray-900, fundo do tema escuro) tem
-# matiz 221° e saturação 0.39 — passaria no teste e viraria verde, tingindo o
+# matiz 221° e saturação 0.39 — passaria no teste e viraria royal, tingindo o
 # fundo inteiro. O que o separa de um azul de verdade é a CROMA ABSOLUTA:
 # #111827 tem 0.086, enquanto o azul principal tem 0.81. Daí o terceiro corte.
 def azul?(r, g, b)
+  return false if GERADAS.include?([r, g, b])
+
   h, s, = rgb_para_hsl(r, g, b)
   croma = ([r, g, b].max - [r, g, b].min) / 255.0
   h >= 195 && h <= 230 && s >= 0.30 && croma >= 0.12
 end
 
-# O verde depende do TEMA da regra:
-#
-# - tema claro  → verde escuro (família #0A7D47). O emerald da marca é lindo
-#                 como símbolo e ilegível como fundo de botão com texto branco.
-# - tema escuro → verde CLARO da marca (#2FE68C). Foi o pedido do Leonardo, e
-#                 é também o certo: verde escuro sobre fundo preto desaparece.
-#
-# Tons muito claros (L > 0.80) são FUNDO, não texto — nesses a luminosidade é
-# preservada nos dois temas, senão um fundo suave viraria um bloco verde chapado.
-def verde(r, g, b, escuro:)
-  h, s, l = rgb_para_hsl(r, g, b)
-
-  if escuro
-    # ⚠️ No tema escuro a LUMINOSIDADE É PRESERVADA, e isso não é detalhe.
-    # A escala do tema escuro é invertida: --blue-3 é um fundo quase preto e
-    # --blue-11 é texto claro. Forçar todos ao verde da marca (como a primeira
-    # versão fazia) pintaria o FUNDO de verde-limão. Preservando a luminosidade
-    # e trocando só matiz e saturação, cada tom continua no seu papel — e o
-    # tom principal (#2781F6, L=0.56) cai exatamente em #2FE68C, que é o verde
-    # claro da Apollo que o Leonardo pediu.
-    return hsl_para_rgb(MATIZ_VERDE, SAT_MARCA, l)
-  end
-
-  # Tema claro: tons muito claros são FUNDO — preservar a luminosidade, senão
-  # um fundo suave vira bloco verde chapado.
-  return hsl_para_rgb(MATIZ_VERDE, [s, 0.75].min, l) if l > 0.80
-  # Tons médios escurecem pouco; os fortes escurecem até o verde da casa
-  # (#0A7D47), para texto branco por cima continuar legível.
-  return hsl_para_rgb(MATIZ_VERDE, [s, 0.70].max, l * 0.80) if l > 0.62
-
-  hsl_para_rgb(MATIZ_VERDE, [s, 0.85].max, l * 0.48)
+# A LUMINOSIDADE é preservada, e isso não é detalhe: a escala do tema escuro é
+# invertida (--blue-3 é fundo quase preto, --blue-11 é texto claro) e, no claro,
+# tom acima de 0.80 é fundo. Trocando só matiz e saturação, cada tom continua no
+# seu papel. A exceção é o tom forte do tema claro, que desce até o royal da
+# casa para o texto branco por cima ficar legível.
+def royal(r, g, b, escuro:)
+  _, s, l = rgb_para_hsl(r, g, b)
+  nova =
+    if PRINCIPAIS.include?([r, g, b]) then escuro ? ROYAL_ESCURO : ROYAL_CLARO
+    elsif escuro || l > 0.62 then hsl_para_rgb(MATIZ_ROYAL, [s, 0.90].min, l)
+    else hsl_para_rgb(MATIZ_ROYAL, SAT_ROYAL, [l, 0.463].min)
+    end
+  GERADAS << nova
+  nova
 end
 
 def hex(rgb) = format('#%02x%02x%02x', *rgb)
@@ -128,12 +118,12 @@ def converte(texto, escuro:, trocas:)
   # e as regras a consomem com `rgb(var(--blue-9) / …)`. Como o literal de
   # fallback ao lado ERA convertido, o CSS ficava com a cor certa na primeira
   # declaração e a errada na segunda — e a segunda vence. Resultado na tela:
-  # verde no botão e azul no texto, exatamente o que o Leonardo viu.
+  # uma cor no botão e outra no texto.
   texto = texto.gsub(/(--[a-z0-9-]+\s*:\s*)(\d{1,3})([,\s]\s*)(\d{1,3})([,\s]\s*)(\d{1,3})/i) do
     pre, r, sep1, g, sep2, b = Regexp.last_match.captures
     ri, gi, bi = r.to_i, g.to_i, b.to_i
     if azul?(ri, gi, bi)
-      nr, ng, nb = verde(ri, gi, bi, escuro: escuro)
+      nr, ng, nb = royal(ri, gi, bi, escuro: escuro)
       trocas["token #{r} #{g} #{b} -> #{nr} #{ng} #{nb}#{escuro ? ' (escuro)' : ''}"] += 1
       n += 1
       "#{pre}#{nr}#{sep1}#{ng}#{sep2}#{nb}"
@@ -150,7 +140,7 @@ def converte(texto, escuro:, trocas:)
     alfa = Regexp.last_match(2)
     r, g, b = [c[0, 2], c[2, 2], c[4, 2]].map { |x| x.to_i(16) }
     if azul?(r, g, b)
-      novo = format('#%02x%02x%02x%s', *verde(r, g, b, escuro: escuro), alfa)
+      novo = format('#%02x%02x%02x%s', *royal(r, g, b, escuro: escuro), alfa)
       trocas["#{m.downcase} -> #{novo}#{escuro ? ' (escuro)' : ''}"] += 1
       n += 1
       novo
@@ -164,7 +154,7 @@ def converte(texto, escuro:, trocas:)
     c = Regexp.last_match(1)
     r, g, b = [c[0, 2], c[2, 2], c[4, 2]].map { |x| x.to_i(16) }
     if azul?(r, g, b)
-      novo = format('#%02x%02x%02x', *verde(r, g, b, escuro: escuro))
+      novo = format('#%02x%02x%02x', *royal(r, g, b, escuro: escuro))
       trocas["#{m.downcase} -> #{novo}#{escuro ? ' (escuro)' : ''}"] += 1
       n += 1
       novo
@@ -176,7 +166,7 @@ def converte(texto, escuro:, trocas:)
   texto = texto.gsub(/rgb\((\d{1,3}) (\d{1,3}) (\d{1,3})/) do |m|
     r, g, b = Regexp.last_match(1).to_i, Regexp.last_match(2).to_i, Regexp.last_match(3).to_i
     if azul?(r, g, b)
-      nr, ng, nb = verde(r, g, b, escuro: escuro)
+      nr, ng, nb = royal(r, g, b, escuro: escuro)
       trocas["rgb(#{r} #{g} #{b}) -> rgb(#{nr} #{ng} #{nb})#{escuro ? ' (escuro)' : ''}"] += 1
       n += 1
       "rgb(#{nr} #{ng} #{nb}"

@@ -1,14 +1,14 @@
 <p>Olá, {{user.available_name}}.</p>
 
 <p>Você foi mencionado(a) em uma conversa. <b>{{message.sender_display_name}}</b> escreveu:</p>
-<blockquote style="box-sizing:border-box; padding:8px 16px; margin:0 0 20px; font-size:14px; border-left:4px solid #2fe68c; color:#c3cdc7;">
+<blockquote style="box-sizing:border-box; padding:8px 16px; margin:0 0 20px; font-size:14px; border-left:4px solid #1638d6; color:#0a0a0a;">
   {{message.text_content}}
 </blockquote>
 
 <p><b>Mensagens anteriores:</b></p>
 {% for chat_message in conversation.recent_messages %}
   <div>
-    <h4 style="margin: 0; color: #f2f7f4;">
+    <h4 style="margin: 0; color: #0a0a0a;">
       {% if chat_message.sender == user.available_name %}
         Você
       {% else %}
@@ -17,7 +17,7 @@
     </h4>
   </div>
 
-  <div style="padding: 10px 20px; margin: 5px 0 20px 0; background: #12291c; color: #c3cdc7; border-radius: 10px; display: inline-block; font-family: Arial, Helvetica, sans-serif; text-align: start; unicode-bidi: plaintext;">
+  <div style="padding: 10px 20px; margin: 5px 0 20px 0; background: #f4f4f2; color: #0a0a0a; border-radius: 10px; display: inline-block; font-family: Arial, Helvetica, sans-serif; text-align: start; unicode-bidi: plaintext;">
     {% if chat_message.content %}
       {{chat_message.content}}
     {% endif %}

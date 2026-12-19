@@ -60,9 +60,15 @@ COPY brand/logo_thumbnail.svg  /app/public/brand-assets/logo_thumbnail.svg
 # primeira verificação visual. Gerados do ícone canônico por brand/icons.
 COPY brand/icons/ /app/public/
 
+# ── Tema do padrão Apollo (shadcn) ───────────────────────────────────────────
+# Variáveis de cor, raio, fonte e foco por cima do Chatwoot: ver brand/tema/LEIA-ME.md.
+# Vem ANTES do login, que usa as variáveis.
+COPY brand/tema/ /app/public/apollo-tema/
+COPY deploy/injeta-tema.rb /tmp/injeta-tema.rb
+RUN ruby /tmp/injeta-tema.rb && rm /tmp/injeta-tema.rb
+
 # ── Tela de login no padrão Apollo ───────────────────────────────────────────
-# Réplica do tema "terminal emerald" do ApolloAuth, o mesmo já portado para o
-# ApolloMail. É CSS sobre o DOM existente, não um componente novo: reescrever
+# É CSS sobre o DOM existente, não um componente novo: reescrever
 # a tela de login (que é um componente Vue compilado) exigiria fork do
 # frontend e build do Vite a cada release — a dívida que decidimos não pegar.
 COPY brand/login/ /app/public/apollo-login/
@@ -81,7 +87,7 @@ RUN ruby /tmp/injeta-login.rb && rm /tmp/injeta-login.rb
 COPY deploy/patch-oidc.rb /tmp/patch-oidc.rb
 RUN ruby /tmp/patch-oidc.rb  && bundle install  && rm /tmp/patch-oidc.rb
 
-# ── Paleta: azul do Chatwoot → verde da Apollo ───────────────────────────────
+# ── Paleta: azul do Chatwoot → royal da Apollo ───────────────────────────────
 COPY deploy/rebrand-cores.rb /tmp/rebrand-cores.rb
 RUN ruby /tmp/rebrand-cores.rb && rm /tmp/rebrand-cores.rb
 
@@ -195,11 +201,11 @@ COPY deploy/apollo-tokens-controller.rb /app/app/controllers/apollo/api/v1/token
 COPY deploy/testa-rota-token.rb /app/deploy/testa-rota-token.rb
 
 # ── Casca dos e-mails internos ───────────────────────────────────────────────
-# Substitui o layout do Chatwoot pela casca da marca (mesma do ApolloAuth e do
-# ApolloPlan: fundo #0f1512, card #1a221d, verde #2fe68c, logo do Desk).
+# Substitui o layout do Chatwoot pela casca do padrão Apollo (fundo branco,
+# cartão com borda, link royal, nome do produto em texto).
 #
 # ⚠️ Vem DEPOIS do rebrand-fora-do-css.rb de propósito: aquele script EDITA o
-# base.liquid original trocando os azuis do Chatwoot por verde. Se o COPY viesse
+# base.liquid original trocando os azuis do Chatwoot pelo royal. Se o COPY viesse
 # antes, o script reescreveria a nossa casca em cima. Depois, a nossa vence —
 # e o trabalho dele nesse arquivo simplesmente deixa de importar.
 #
@@ -213,9 +219,8 @@ COPY deploy/mailer-base.liquid /app/app/views/layouts/mailer/base.liquid
 # que ocupam na imagem, então o COPY sobrescreve um a um.
 #
 # ⚠️ Dois deles não eram só tradução: o convite/confirmação (_confirmation_body)
-# e as bolhas de mensagem das notificações de conversa cravavam cores CLARAS.
-# Na casca escura um virava escuro-sobre-escuro e o outro claro-sobre-claro —
-# foram repintados na paleta da marca.
+# e as bolhas de mensagem das notificações de conversa cravam cor própria, então
+# seguem a paleta da casca. Mudou a casca, mude os dois.
 #
 # ⚠️ conversation_reply_mailer é o que chega ao CLIENTE FINAL e sai sem casca:
 # ali só os rótulos foram traduzidos (Anexos, De, Assunto), sem mexer em cor.

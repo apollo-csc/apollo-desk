@@ -1,0 +1,78 @@
+/* Gerado por scripts/gerar.mjs a partir de tokens/tema.json. Não edite à mão. */
+/* Só variáveis, foco e movimento: não muda layout nem função do sistema. */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --font-sans: "Satoshi", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #1638d6;
+  --primary-foreground: #ffffff;
+  --secondary: #0a0a0a;
+  --secondary-foreground: #ffffff;
+  --muted: #f4f4f2;
+  --muted-foreground: #5c5c5a;
+  --accent: #dfe5ff;
+  --accent-foreground: #0a0a0a;
+  --destructive: #b42318;
+  --border: #d4d4d1;
+  --input: #8c8c89;
+  --ring: #1638d6;
+  --chart-1: #1638d6;
+  --chart-2: #17b5b5;
+  --chart-3: #ffad1f;
+  --chart-4: #ff7a59;
+  --chart-5: #c38cf5;
+  --success: #116a31;
+  --warning: #9a5100;
+  --royal-ink: #1638d6;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0e0e0e;
+  --foreground: #f2f2f0;
+  --card: #1a1a1a;
+  --card-foreground: #f2f2f0;
+  --popover: #1a1a1a;
+  --popover-foreground: #f2f2f0;
+  --primary: #3355f0;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f0;
+  --secondary-foreground: #0a0a0a;
+  --muted: #222222;
+  --muted-foreground: #a3a3a0;
+  --accent: #18204a;
+  --accent-foreground: #f2f2f0;
+  --destructive: #ff8a7a;
+  --border: #2a2a2a;
+  --input: #6b6b68;
+  --ring: #3355f0;
+  --chart-1: #5a76ff;
+  --chart-2: #5fd6d6;
+  --chart-3: #ffc966;
+  --chart-4: #ff9f86;
+  --chart-5: #d4adff;
+  --success: #5fd38a;
+  --warning: #f5b546;
+  --royal-ink: #8ea4ff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
