@@ -1,6 +1,6 @@
 # ApolloDesk — painel do Inspetor de atendimento, em Relatórios.
 # Roda no BUILD da imagem (ver Dockerfile). Pedido do Leonardo (13/nov/2026), E4 da APOLLO-335.
-# Desenho: seção 22 do documento do Inspetor (apollo-solution/clientes/holding-gb/dagostino/inspetor-atendimento).
+# Desenho: seção 22 do documento do Inspetor (apollo-solution/clientes/<cliente>/inspetor-atendimento).
 #
 # O QUE É
 # -------
@@ -21,7 +21,7 @@
 # de outra conta não recebem nada (o robô nem chega aqui: o Chatwoot só deixa token de robô em quatro controllers).
 #
 # COMO LIGAR EM UMA CONTA (dado, sem build):
-#   a = Account.find(4); a.custom_attributes['inspetor'] = { 'painel' => 'dagostino' }; a.save!
+#   a = Account.find(4); a.custom_attributes['inspetor'] = { 'painel' => 'cliente-exemplo' }; a.save!
 #   'painel' é o slug do cliente no Inspetor (apollo-n8n/workflows/clientes/<slug>.py, com CRED_PAINEL). O administrador da conta não
 #   consegue mexer nessa chave pela API: o Chatwoot só aceita industry, company_size, timezone e mais três em custom_attributes.
 #   Mesmo assim, o Desk manda a conta no pedido e o workflow do cliente só responde se for a dele.

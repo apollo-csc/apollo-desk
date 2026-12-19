@@ -5,7 +5,7 @@
 # "O webmail é a fonte da verdade, o Desk deve ser um espelhamento dele, assim
 # como o WhatsApp." No WhatsApp isso é de graça: o aparelho guarda tudo, mandando
 # ou recebendo. No e-mail, não — o Chatwoot responde por SMTP e NUNCA grava cópia
-# na caixa. Medido em contato@dagostinopapelaria.com.br: Entrada com 34 mensagens,
+# na caixa. Medido numa caixa real (contato@exemplo.com.br): Entrada com 34 mensagens,
 # Enviados ZERADA. Quem abrisse a caixa veria só as perguntas, nunca as respostas.
 #
 # O QUE ISTO FAZ
@@ -27,7 +27,7 @@
 # receberia a resposta DUAS VEZES. Por isso todo o corpo é `rescue StandardError`:
 # falhou ao espelhar, registra no log e segue.
 #
-# Alcance: só canais de e-mail com IMAP e SMTP próprios (hoje contato@ da Dagostino;
+# Alcance: só canais de e-mail com IMAP e SMTP próprios (hoje, a caixa de um cliente;
 # o canal de demonstração tem smtp desligado e é ignorado). Não toca em WhatsApp.
 module ApolloEspelhoEnviados
   TIMEOUT = 15

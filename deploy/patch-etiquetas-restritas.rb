@@ -3,7 +3,7 @@
 #
 # O PEDIDO (Leonardo, 26/out/2026)
 # --------------------------------
-# Na Dagostino, as etiquetas "corp-*" (carteiras) só podem ser usadas pelo Roberto.
+# Num cliente, as etiquetas "corp-*" (carteiras) só podem ser usadas por um usuário.
 # ("clientes-corporativo" é de todos — padrão ancorado em ^corp-, 28/out/2026.)
 # O Chatwoot não tem isso: etiqueta é da conta inteira, qualquer agente aplica
 # qualquer uma (a edição Enterprise tem papéis, mas nunca por etiqueta).

@@ -23,7 +23,7 @@
 # PRIMEIRO DIAGNÓSTICO (ERRADO, manhã de 15/set): achei que o defeito era o
 # pedido de coexistência e o tirei. O Desk passou a abrir o fluxo — mas só o
 # modo "número exclusivo da API", que obriga a loja a EXCLUIR a conta do
-# WhatsApp do celular. Não era isso que a Dagostino queria.
+# WhatsApp do celular. Não era isso que o cliente queria.
 #
 # DIAGNÓSTICO CERTO (tarde de 15/set): o erro vinha do PAR não bater. A
 # configuração de login 2208070036432193 nasceu na variação "Geral"; o pedido

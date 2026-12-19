@@ -14,7 +14,7 @@
 # seja, entra como qualquer pessoa. E o porteiro dela não contém quem a tem: o
 # `create` NÃO verifica o `platform_app_permissible` e é justamente ele que faz a
 # inscrição, vinculando qualquer e-mail que já exista. Como esta instância atende
-# todas as empresas (conta 4 Dagostino, conta 5 CD Tech), isso seria tomada de
+# todas as empresas (conta 4 Cliente Exemplo, conta 5 Cliente Exemplo 2), isso seria tomada de
 # conta ENTRE CLIENTES.
 #
 # Medido em 12/nov/2026: `platform_apps` = 0 — nenhum existe, então o risco é
@@ -32,7 +32,7 @@
 # - devolve SÓ o token; nunca cria nem altera ninguém; nunca gera link de SSO;
 # - UM SEGREDO POR CONTA (`APOLLO_TOKEN_CONTA_4`, `APOLLO_TOKEN_CONTA_5`): é isso
 #   que recupera o confinamento por cliente que o Platform App não dava — o
-#   segredo da Dagostino não alcança gente da CD Tech;
+#   segredo do Cliente Exemplo não alcança gente do Cliente Exemplo 2;
 # - recusa `SuperAdmin` (STI pela coluna `users.type`): devolver o token dele
 #   entregaria poder de super administrador ao conector;
 # - registra cada leitura no log (camada 1 da auditoria da Decisão #16).

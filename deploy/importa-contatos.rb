@@ -6,7 +6,7 @@
 #   docker exec -e CONTA=4 -e CSV=/tmp/contatos.csv -e ROTULOS="clientes-2026" \
 #               apollo-desk-rails bundle exec rails runner /tmp/importa-contatos.rb
 #
-#   CONTA    id da empresa no ApolloDesk (Apollo=1 · Dagostino=4 · CD Tech=5 · TZ=6)
+#   CONTA    id da empresa no ApolloDesk (ex.: 4; veja em Super Admin → Accounts)
 #   CSV      caminho DENTRO do container
 #   ROTULOS  rótulos aplicados a TODOS os contatos do arquivo, separados por vírgula
 #   ENSAIO=1 só valida e mostra o que faria — não grava nada
