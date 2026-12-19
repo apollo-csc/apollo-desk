@@ -1,10 +1,9 @@
 {% comment %}
-  ApolloDesk: casca dos e-mails INTERNOS.
+  ApolloDesk — casca dos e-mails INTERNOS (15/set/2026).
 
-  Substitui app/views/layouts/mailer/base.liquid do Chatwoot pela casca do
-  padrão Apollo: fundo branco, cartão com borda, link royal. Cores fixas porque
-  e-mail não lê variável de CSS; são as do tema claro (brand/tema/apollo-puro.css).
-  O nome vai em texto, sem imagem, até existir o logo novo.
+  Substitui app/views/layouts/mailer/base.liquid do Chatwoot pela casca da
+  marca, a mesma do ApolloAuth e do ApolloPlan: fundo #0f1512, card #1a221d,
+  verde #2fe68c, Arial.
 
   ⚠️ QUEM USA ESTE LAYOUT — e quem NÃO usa.
   O `ApplicationMailer` (app/mailers/application_mailer.rb) declara
@@ -33,8 +32,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <meta name="supported-color-schemes" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
     <title>{{ brand_name }}</title>
     <style type="text/css">
       /* O Gmail descarta a maior parte disto; o que precisa valer está
@@ -47,25 +46,25 @@
         -webkit-text-size-adjust: none;
         width: 100% !important;
         margin: 0; padding: 0;
-        background-color: #ffffff;
+        background-color: #0f1512;
       }
       table { border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
       .conteudo p {
         font-family: Arial, Helvetica, sans-serif;
         font-size: 16px; line-height: 24px;
-        color: #0a0a0a; margin: 0 0 16px 0;
+        color: #c3cdc7; margin: 0 0 16px 0;
       }
       .conteudo h1, .conteudo h2, .conteudo h3 {
         font-family: Arial, Helvetica, sans-serif;
-        color: #0a0a0a; margin: 0 0 16px 0;
+        color: #f2f7f4; margin: 0 0 16px 0;
       }
       .conteudo h1 { font-size: 22px; line-height: 28px; }
-      .conteudo a { color: #1638d6; text-decoration: underline; }
-      .conteudo strong, .conteudo b { color: #0a0a0a; }
+      .conteudo a { color: #2fe68c; text-decoration: underline; }
+      .conteudo strong, .conteudo b { color: #f2f7f4; }
       .conteudo li { font-family: Arial, Helvetica, sans-serif; font-size: 16px;
-                     line-height: 24px; color: #0a0a0a; }
-      .rodape, .rodape span { color: #5c5c5a; }
-      .rodape a { color: #1638d6; font-weight: bold; text-decoration: none; }
+                     line-height: 24px; color: #c3cdc7; }
+      .rodape, .rodape span { color: #7d8781; }
+      .rodape a { color: #2fe68c; font-weight: bold; text-decoration: none; }
       @media only screen and (max-width: 640px) {
         .card { padding: 28px 22px !important; }
         .pagina { padding: 24px 12px 32px !important; }
@@ -79,23 +78,23 @@
   {% endif %}
   {% assign brand_url = global_config['BRAND_URL'] %}
 
-  <body style="margin:0; padding:0; background-color:#ffffff;" bgcolor="#ffffff">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background-color:#ffffff; margin:0;" bgcolor="#ffffff">
+  <body style="margin:0; padding:0; background-color:#0f1512;" bgcolor="#0f1512">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background-color:#0f1512; margin:0;" bgcolor="#0f1512">
       <tr>
         <td align="center" class="pagina" style="padding:32px 16px;" valign="top">
-          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%; max-width:600px; margin:0 auto;">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; margin:0 auto;">
             <!-- Logo -->
             <tr>
               <td align="left" style="padding:0 8px 20px 8px;">
-                <span style="font-family:Arial, Helvetica, sans-serif; font-size:22px; line-height:28px; letter-spacing:-0.04em; color:#0a0a0a;"><span style="font-weight:700;">Apollo</span> <span style="font-weight:500;">Desk</span></span>
+                <img src="https://app.apolloauth.com.br/media/public/branding/apollodesk-lockup-email.png" alt="ApolloDesk" width="168" style="display:block; width:168px; height:auto; border:0;" />
               </td>
             </tr>
             <!-- Card -->
             <tr>
-              <td class="card" style="background-color:#ffffff; border:1px solid #d4d4d1; border-radius:10px; padding:40px 40px 24px 40px;" bgcolor="#ffffff">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; font-family:Arial, Helvetica, sans-serif;">
+              <td class="card" style="background-color:#1a221d; border-radius:12px; padding:40px 40px 24px 40px;" bgcolor="#1a221d">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;">
                   <tr>
-                    <td class="conteudo" style="font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:24px; color:#0a0a0a;">
+                    <td class="conteudo" style="font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:24px; color:#c3cdc7;">
                       {{ content_for_layout }}
                     </td>
                   </tr>
@@ -104,14 +103,14 @@
             </tr>
             <!-- Rodapé -->
             <tr>
-              <td class="rodape" style="padding:24px 8px 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; color:#5c5c5a;">
+              <td class="rodape" style="padding:24px 8px 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:18px; color:#7d8781;">
                 {% if brand_url != nil and brand_url != '' %}
-                  Este e-mail foi enviado por <a href="{{ brand_url }}" style="color:#1638d6; font-weight:bold; text-decoration:none;">{{ brand_name }}</a>.
+                  Este e-mail foi enviado por <a href="{{ brand_url }}" style="color:#2fe68c; font-weight:bold; text-decoration:none;">{{ brand_name }}</a>.
                 {% else %}
-                  Este e-mail foi enviado por <span style="color:#0a0a0a; font-weight:bold;">{{ brand_name }}</span>.
+                  Este e-mail foi enviado por <span style="color:#c3cdc7; font-weight:bold;">{{ brand_name }}</span>.
                 {% endif %}
                 {% if notification_settings_url != nil and notification_settings_url != '' %}
-                  <br />Você recebeu esta mensagem porque as notificações por e-mail estão ligadas na sua conta. <a href="{{ notification_settings_url }}" style="color:#1638d6; font-weight:bold; text-decoration:none;">Ajustar preferências</a>.
+                  <br />Você recebeu esta mensagem porque as notificações por e-mail estão ligadas na sua conta. <a href="{{ notification_settings_url }}" style="color:#2fe68c; font-weight:bold; text-decoration:none;">Ajustar preferências</a>.
                 {% endif %}
               </td>
             </tr>

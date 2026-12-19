@@ -115,13 +115,9 @@
 
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'alogin-btn-sso';
-
-    var icone = document.createElement('img');
-    icone.src = '/apollo-login/aa-icone.png';
-    icone.alt = '';
-    btn.appendChild(icone);
-    btn.appendChild(document.createTextNode('Continuar com ApolloAuth'));
+    // Desenho e ícone vêm da classe comum (brand/tema/apollo-botao-apolloauth.css).
+    btn.className = 'botao-apolloauth';
+    btn.textContent = 'Continuar com ApolloAuth';
 
     var aviso = document.createElement('p');
     aviso.className = 'alogin-aviso';
@@ -158,6 +154,12 @@
     assinatura.className = 'alogin-rodape';
     assinatura.textContent = 'ApolloDesk';
 
+    // A capa é imagem de fundo: quem usa leitor de tela recebe a frase por aqui.
+    var frase = document.createElement('p');
+    frase.className = 'alogin-frase';
+    frase.textContent = 'Todas as conversas em uma tela.';
+
+    frag.appendChild(frase);
     frag.appendChild(divisor);
     frag.appendChild(btn);
     frag.appendChild(aviso);

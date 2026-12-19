@@ -11,7 +11,7 @@
  * Sem isso o tema vazaria para o app inteiro: o mesmo `main` é usado por
  * outras rotas.
  *
- * As cores vêm das variáveis de brand/tema/apollo-puro.css e tema-apollo.css, que o
+ * As cores vêm das variáveis de brand/tema/ (base, desk.css e tema-apollo.css), que o
  * deploy/injeta-tema.rb carrega antes deste arquivo.
  */
 
@@ -36,7 +36,9 @@ body.apollo-login main {
 }
 
 /* O painel é fixo, e não item de grade: ocupa a altura da janela seja qual for o
-   tamanho do formulário. A faixa escura embaixo garante a leitura da frase. */
+   tamanho do formulário. A capa já traz logo e frase; entra inteira (contain), nunca
+   cortada, e o tom da capa preenche o resto. A frase vai também em texto, só para
+   leitor de tela (login-apollo.js). */
 body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5, .min-h-screen.h-full.bg-n-background)::before {
   content: '';
   position: fixed;
@@ -45,23 +47,8 @@ body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5, .min-h-screen.h-full.bg
   bottom: 16px;
   width: calc(50vw - 32px);
   border-radius: var(--radius-lg);
-  background:
-    url('/apollo-login/apollodesk-lockup.png') no-repeat 26px 28px / 180px auto,
-    linear-gradient(to top, rgba(6, 8, 15, 0.85) 0%, rgba(6, 8, 15, 0) 42%),
-    #06080f url('/apollo-login/login-panel-royal.webp') center / cover no-repeat;
-  pointer-events: none;
-}
-body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5, .min-h-screen.h-full.bg-n-background)::after {
-  content: 'Todo o atendimento da sua empresa numa caixa só.';
-  position: fixed;
-  left: 48px;
-  bottom: 48px;
-  width: min(420px, calc(50vw - 96px));
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #ffffff;
-  text-shadow: 0 1px 12px #06080f;
+  background: var(--capa-fundo) url('/apollo-login/painel-608x768-v2.webp') center / contain no-repeat;
+  background-image: image-set(url('/apollo-login/painel-608x768-v2.webp') 1x, url('/apollo-login/painel-608x768-v2@2x.webp') 2x);
   pointer-events: none;
 }
 
@@ -78,7 +65,14 @@ body.apollo-login .min-h-screen.bg-n-brand\/5 > form {
   box-shadow: none;
 }
 
-/* O logo mora no painel; em cima do formulário ele seria repetição. */
+/* Verificação em duas etapas e limite de sessões: caixa dentro da seção, com a
+   sombra antiga do Chatwoot. No padrão Apollo ela é só um contorno. */
+body.apollo-login main > section .bg-white.shadow {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+/* O logo mora na capa; em cima do formulário ele seria repetição. */
 body.apollo-login main > section:first-of-type img { display: none; }
 
 body.apollo-login main > section:first-of-type h2,
@@ -97,21 +91,32 @@ body.apollo-login .min-h-screen.bg-n-brand\/5 > form h1 { margin-bottom: 8px; }
 body.apollo-login .min-h-screen.bg-n-brand\/5 > form .space-y-5 { margin-top: 16px; }
 body.apollo-login .min-h-screen.bg-n-brand\/5 > form input { margin-top: 0; }
 
-/* Tela estreita: o painel vira faixa no alto, só com o logo. */
+/* Tela estreita: a capa vira faixa no alto, de borda a borda, para entrar em tamanho
+   normal. Até 767 px, a de 390; daí até 860 px, a larga. */
 @media (max-width: 860px) {
   body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5, .min-h-screen.h-full.bg-n-background) {
     justify-content: flex-start;
-    padding: 204px 16px 32px;
+    padding: 192px 16px 32px;
   }
   body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5, .min-h-screen.h-full.bg-n-background)::before {
     position: absolute;
-    right: 16px;
+    left: 0;
+    right: 0;
+    top: 0;
     bottom: auto;
     width: auto;
     height: 160px;
-    background-position: 14px 14px, center, center;
+    border-radius: 0;
+    background-position: left center;
+    background-image: url('/apollo-login/faixa-larga-860x160-v2.webp');
+    background-image: image-set(url('/apollo-login/faixa-larga-860x160-v2.webp') 1x, url('/apollo-login/faixa-larga-860x160-v2@2x.webp') 2x);
   }
-  body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5, .min-h-screen.h-full.bg-n-background)::after { content: none; }
+}
+@media (max-width: 767.98px) {
+  body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5, .min-h-screen.h-full.bg-n-background)::before {
+    background-image: url('/apollo-login/faixa-390x160-v2.webp');
+    background-image: image-set(url('/apollo-login/faixa-390x160-v2.webp') 1x, url('/apollo-login/faixa-390x160-v2@2x.webp') 2x);
+  }
 }
 
 /* ── Campos ────────────────────────────────────────────────────────────── */
@@ -143,10 +148,6 @@ body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) input:focus:not(.error)
   border-color: var(--ring);
   box-shadow: 0 0 0 1px var(--ring);
 }
-html body.apollo-login:is(.dark, .dark *) :is(main, .min-h-screen.bg-n-brand\/5) input:focus:not(.error) {
-  border-color: var(--royal-ink);
-  box-shadow: 0 0 0 1px var(--royal-ink);
-}
 /* O Chatwoot marca o erro pelo outline, que aqui não existe: vai na borda. */
 body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) input.error { border-color: var(--destructive); }
 body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) input.error:focus { box-shadow: 0 0 0 1px var(--destructive); }
@@ -166,7 +167,7 @@ body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) input:-webkit-autofill:
   transition: background-color 9999s ease-in-out 0s;
 }
 
-body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) a { color: var(--royal-ink); }
+body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) a { color: var(--destaque-link); }
 body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) a:hover { text-decoration: underline; }
 
 /* ── Botões ────────────────────────────────────────────────────────────── */
@@ -187,7 +188,7 @@ body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submi
   border-radius: var(--radius-md);
   font: inherit;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   box-shadow: none;
   transition: background-color 0.15s ease;
 }
@@ -229,30 +230,12 @@ body.apollo-login .alogin-divisor::after {
   background: var(--border);
 }
 
-/* Ação secundária: contorno, para o royal ficar só no "Entrar". */
-body.apollo-login .alogin-btn-sso {
-  width: 100%;
-  min-height: 44px;
+/* O botão do ApolloAuth vem de /apollo-tema/apollo-botao-apolloauth.css. Aqui, só o
+   que iguala ao "Entrar". */
+body.apollo-login .botao-apolloauth {
   padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  cursor: pointer;
-  background: var(--background);
-  color: var(--foreground);
-  border: 1px solid var(--input);
   border-radius: var(--radius-md);
-  font: inherit;
   font-size: 16px;
-  font-weight: 500;
-  transition: background-color 0.15s ease;
-}
-body.apollo-login .alogin-btn-sso:hover { background: var(--muted); }
-body.apollo-login .alogin-btn-sso img {
-  width: 20px;
-  height: 20px;
-  display: block;
 }
 
 /* Só ganha altura quando tem texto. */
@@ -278,4 +261,25 @@ body.apollo-login .alogin-rodape {
   font-size: 14px;
   line-height: 20px;
   color: var(--muted-foreground);
+}
+
+/* Frase da capa, só para leitor de tela: na tela ela já está na imagem. */
+body.apollo-login .alogin-frase {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Código de duas etapas ─────────────────────────────────────────────── */
+/* Mesma coluna do formulário, sem a caixa com sombra do Chatwoot. */
+body.apollo-login main > .max-w-md { max-width: 384px; }
+body.apollo-login main > .max-w-md > .shadow {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
 }

@@ -8,3 +8,6 @@ _*.css
 _*.js
 _*.html
 _*.log
+
+# A fonte Geist entra só na montagem da imagem (ver brand/tema/LEIA-ME.md); a licença fica aqui
+brand/fontes/*.woff2

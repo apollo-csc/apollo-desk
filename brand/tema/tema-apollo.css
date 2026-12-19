@@ -1,11 +1,15 @@
 /*
  * ApolloDesk: ajustes do Desk sobre a base comum do padrão Apollo.
  *
- * As cores vêm de apollo-puro.css (base apollo-ui, cópia sem edição). Aqui ficam:
- *   1. o que é só do Desk: fonte, raios, sombra e o tom do botão sob o mouse;
+ * As cores vêm de apollo-puro.css (base apollo-ui) e de desk.css (turquesa do ApolloDesk),
+ * cópias sem edição; a fonte, de apollo-fontes.css. Aqui ficam:
+ *   1. os raios;
  *   2. a tradução da base para as variáveis que o Chatwoot já consome;
  *   3. poucas regras para o que não passa por variável: fonte, raio, sombra,
- *      foco e o royal do tema escuro (a classe n-brand é cor literal).
+ *      foco, texto escuro sobre o turquesa e o tema escuro (n-brand é cor literal).
+ *
+ * Turquesa (--destaque) só em fundo. Texto, borda e foco usam --destaque-link, que tem
+ * contraste de leitura nos dois temas.
  *
  * canais(--x) não é CSS: o Chatwoot usa rgb(var(--x) / alfa) e precisa dos três
  * números soltos, que var(--x) não dá. O deploy/injeta-tema.rb lê a cor na base e
@@ -19,23 +23,18 @@
  * dos arquivos compilados são trocadas no build pelo deploy/rebrand-cores.rb.
  */
 
-/* Fonte: Geist se estiver instalada no aparelho, senão a do sistema. Nenhum arquivo de
- * fonte vai no repositório (público) até a licença da marca ser fechada (APOLLO-683). */
-
-/* 1. Só do Desk ────────────────────────────────────────────────────────── */
+/* 1. Raios ─────────────────────────────────────────────────────────────── */
 html:root {
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
-  --primary-hover: #122eb2;
-  --shadow-soft: 0 8px 24px rgba(10, 10, 10, 0.12);
-  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* 2. Variáveis do Chatwoot, tema claro */
   --slate-1: 253 253 252; --slate-2: 250 250 248; --slate-3: canais(--muted); --slate-4: 236 236 233;
   --slate-5: 228 228 225; --slate-6: canais(--border); --slate-7: 196 196 193; --slate-8: 168 168 165;
   --slate-9: canais(--input); --slate-10: 108 108 105; --slate-11: canais(--muted-foreground); --slate-12: canais(--foreground);
-  --blue-1: 251 252 255; --blue-2: 245 247 255; --blue-3: 236 240 255; --blue-4: canais(--accent);
-  --blue-5: 204 213 255; --blue-6: 180 193 255; --blue-7: 148 166 250; --blue-8: 104 128 240;
-  --blue-9: canais(--primary); --blue-10: 18 46 178; --blue-11: canais(--royal-ink); --blue-12: 12 26 99;
+  /* O Chatwoot chama a escala de "blue"; aqui ela é turquesa. */
+  --blue-1: 250 254 254; --blue-2: 243 251 251; --blue-3: 230 247 246; --blue-4: canais(--accent);
+  --blue-5: 191 232 231; --blue-6: 163 219 218; --blue-7: 128 202 202; --blue-8: 64 168 168;
+  --blue-9: canais(--primary); --blue-10: canais(--primary-hover); --blue-11: canais(--destaque-link); --blue-12: 8 61 61;
   --teal-9: 22 128 61; --teal-10: canais(--success); --teal-11: canais(--success);
   --ruby-9: canais(--destructive); --ruby-10: 150 28 19; --ruby-11: canais(--destructive);
   --amber-11: canais(--warning);
@@ -44,21 +43,19 @@ html:root {
   --solid-1: canais(--card); --solid-2: canais(--card); --solid-3: canais(--card);
   --solid-active: canais(--card); --solid-blue: canais(--accent);
   --border-container: canais(--border); --border-strong: canais(--border); --border-weak: 228 228 225;
-  --border-blue: canais(--primary virgula), 0.5; --border-blue-strong: 18 46 178;
-  --solid-blue-2: 251 252 255; --text-blue: 12 26 99; --card-color: canais(--card); --button-color: canais(--card);
+  --border-blue: canais(--destaque-link virgula), 0.5; --border-blue-strong: canais(--destaque-link);
+  --solid-blue-2: 250 254 254; --text-blue: 8 61 61; --card-color: canais(--card); --button-color: canais(--card);
   --label-background: canais(--muted);
 }
 
-/* O login marca o <html> com .dark e o painel marca o <body>: valem os dois. */
-:is(html.dark, html body.dark) {
-  --primary-hover: #2a48d4;
-
+/* O login marca o <html> e uma caixa interna com .dark; o painel marca o <body>. */
+:is(html.dark, html.dark .dark, html body.dark) {
   --slate-1: canais(--background escuro); --slate-2: canais(--card escuro); --slate-3: canais(--muted escuro); --slate-4: canais(--border escuro);
   --slate-5: 50 50 50; --slate-6: 60 60 60; --slate-7: 76 76 76; --slate-8: 96 96 96;
   --slate-9: canais(--input escuro); --slate-10: 148 148 145; --slate-11: canais(--muted-foreground escuro); --slate-12: canais(--foreground escuro);
-  --blue-1: 12 14 26; --blue-2: 15 18 36; --blue-3: 20 25 56; --blue-4: canais(--accent escuro);
-  --blue-5: 32 43 104; --blue-6: 41 56 140; --blue-7: 50 71 180; --blue-8: 52 80 220;
-  --blue-9: canais(--primary escuro); --blue-10: 70 100 240; --blue-11: canais(--royal-ink escuro); --blue-12: 223 229 255;
+  --blue-1: 10 19 19; --blue-2: 12 26 26; --blue-3: 13 34 34; --blue-4: canais(--accent escuro);
+  --blue-5: 18 56 56; --blue-6: 22 74 74; --blue-7: 27 97 97; --blue-8: 30 128 128;
+  --blue-9: canais(--primary escuro); --blue-10: canais(--primary-hover escuro); --blue-11: canais(--destaque-link escuro); --blue-12: 214 243 242;
   --teal-9: 22 128 61; --teal-10: 34 150 80; --teal-11: canais(--success escuro);
   --ruby-9: 200 50 38; --ruby-10: 180 43 32; --ruby-11: canais(--destructive escuro);
   --amber-11: canais(--warning escuro);
@@ -67,8 +64,8 @@ html:root {
   --solid-1: canais(--card escuro); --solid-2: canais(--card escuro); --solid-3: canais(--muted escuro);
   --solid-active: 50 50 50; --solid-blue: canais(--accent escuro);
   --border-container: canais(--border escuro); --border-strong: 60 60 60; --border-weak: canais(--border escuro);
-  --border-blue: canais(--royal-ink escuro virgula), 0.5; --border-blue-strong: 204 213 255;
-  --solid-blue-2: 18 20 30; --text-blue: 223 229 255; --card-color: canais(--card escuro); --button-color: canais(--border escuro);
+  --border-blue: canais(--destaque-link escuro virgula), 0.5; --border-blue-strong: canais(--destaque-link escuro);
+  --solid-blue-2: 14 26 26; --text-blue: 214 243 242; --card-color: canais(--card escuro); --button-color: canais(--border escuro);
   --alpha-1: 38, 38, 38, 0.8; --alpha-2: canais(--muted-foreground escuro virgula), 0.12; --alpha-3: canais(--card escuro virgula), 0.97;
   --label-background: canais(--muted escuro);
 }
@@ -82,7 +79,7 @@ html:root body :is(.font-default, .text-body-main, .text-body-para, .text-button
 }
 html:root body :is(code, pre, kbd, samp, .font-mono) { font-family: var(--font-mono) !important; }
 
-/* Conversa aberta na lista: selecionado é royal claro, não cinza. */
+/* Conversa aberta na lista: selecionado é turquesa claro, não cinza. */
 html:root body .animate-card-select.active { background-color: var(--accent); --slate-10: var(--slate-11); }
 
 /* Hora da nota privada: a 50% de opacidade ficava em 2,6:1. */
@@ -116,15 +113,10 @@ html:root body :is(a, button, summary, [role='button'], [role='tab'], [role='men
   outline: 2px solid var(--ring) !important;
   outline-offset: 2px;
 }
-html body:is(.dark, .dark *) :is(a, button, summary, [role='button'], [role='tab'], [role='menuitem'], [role='switch'], input[type='checkbox'], input[type='radio']):focus-visible {
-  outline-color: var(--royal-ink) !important;
-}
 
-/* Campo: o foco fica na própria borda, sem o afastamento de 2px da base. No escuro
-   usa --royal-ink, porque --ring sobre --muted não chega a 3:1. Erro mantém a cor. */
+/* Campo: o foco fica na própria borda, sem o afastamento de 2px da base. Erro mantém a cor. */
 html:root body :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea):focus { outline-offset: 0; }
-html body:is(.dark, .dark *) :is(input, select, textarea):focus:not(.error, .error *, [class*='ruby']) { outline-color: var(--royal-ink) !important; }
 
-/* n-brand é cor literal no Chatwoot, sem versão escura. */
-html body:is(.dark, .dark *) .text-n-brand { color: rgb(canais(--royal-ink escuro) / var(--tw-text-opacity, 1)); }
-html body:is(.dark, .dark *) .bg-n-brand { background-color: rgb(canais(--primary escuro) / var(--tw-bg-opacity, 1)); }
+/* Branco sobre o turquesa fica em 2,5:1: a letra passa a ser a escura da base. */
+html:root body :is(.bg-n-brand, .bg-n-blue-9, .bg-n-blue-10).text-white,
+html:root body :is(.bg-n-brand, .bg-n-blue-9, .bg-n-blue-10) .text-white { color: var(--primary-foreground); }

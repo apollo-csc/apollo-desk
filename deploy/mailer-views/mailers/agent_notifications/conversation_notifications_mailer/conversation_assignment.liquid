@@ -4,7 +4,7 @@
 
 {% for chat_message in conversation.recent_messages %}
   <div>
-    <h4 style="margin: 0; color: #0a0a0a;">
+    <h4 style="margin: 0; color: #f2f7f4;">
       {% if chat_message.sender == user.available_name %}
         Você
       {% else %}
@@ -13,7 +13,7 @@
     </h4>
   </div>
 
-  <div style="padding: 10px 20px; margin: 5px 0 20px 0; background: #f4f4f2; color: #0a0a0a; border-radius: 10px; display: inline-block; font-family: Arial, Helvetica, sans-serif; text-align: start; unicode-bidi: plaintext;">
+  <div style="padding: 10px 20px; margin: 5px 0 20px 0; background: #12291c; color: #c3cdc7; border-radius: 10px; display: inline-block; font-family: Arial, Helvetica, sans-serif; text-align: start; unicode-bidi: plaintext;">
     {% if chat_message.content %}
       {{chat_message.content}}
     {% endif %}

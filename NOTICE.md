@@ -24,8 +24,10 @@ isoladamente e o aviso de licença acompanhe. Este arquivo cumpre esse papel.
 `brand/login/login-bg.webp` e `brand/login/login-panel.webp` (a nebulosa) são **arte da
 Apollo**, confirmado pelo Leonardo em 01/set/2026. Vieram do kit de marca, via
 `apollo-mail-webui`, e são as mesmas usadas no ApolloAuth e no ApolloMail — é o que mantém
-os três logins com a mesma identidade. `brand/login/login-panel-royal.webp` é a mesma arte,
-recolorida para o padrão Apollo em 19/12/2026 (APOLLO-680).
+os três logins com a mesma identidade.
+
+As capas do login (`painel-608x768-v2`, `faixa-390x160-v2` e `faixa-larga-860x160-v2`) são arte da
+Apollo, aprovada em 19/12/2026 (APOLLO-680).
 
 ## Marca Apollo
 
