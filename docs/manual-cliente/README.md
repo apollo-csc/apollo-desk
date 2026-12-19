@@ -10,7 +10,7 @@ O ApolloDesk é para conversar com **clientes**. A conversa entre colegas da equ
 
 ## 2. Primeiro acesso
 
-O login é o mesmo de todos os sistemas da Apollo, o **ApolloAuth**. O convite, a criação da senha e a troca de senha estão no [manual do ApolloAuth, seção 2](https://github.com/apollo-csc/apollo-auth/blob/apollo-532-manual-cliente/docs/manual-cliente/README.md#2-primeiro-acesso).
+O login é o mesmo de todos os sistemas da Apollo, o **ApolloAuth**. O convite, a criação da senha e a troca de senha estão no [manual do ApolloAuth, seção 2](https://github.com/apollo-csc/apollo-auth/blob/main/docs/manual-cliente/README.md#2-primeiro-acesso).
 
 1. Abra **app.apollodesk.com.br**. Outro caminho: entre em **app.apolloauth.com.br** e, na página **Meus aplicativos**, clique no ApolloDesk.
 2. Na tela **Entrar no ApolloDesk**, clique em **Continuar com ApolloAuth**. Use sempre esse botão: os campos de e-mail e senha logo acima não são usados com o login da Apollo.
@@ -184,7 +184,7 @@ Só por Campanha, feita pelo administrador, com mensagem modelo aprovada e só p
 | A etiqueta que preciso não aparece | Ela não existe ou não está liberada para você. Peça ao administrador. |
 | O ícone no celular mostra o nome ou a marca antigos | Remova o ícone da tela inicial e adicione de novo (seção 5). |
 | Depois de Conecte-se aparece "Permission denied" | O seu login ainda não foi liberado para o ApolloDesk. Peça ao gestor da sua empresa. |
-| A tela volta para o login | Saia, feche o navegador e entre de novo. Se continuar, veja o [manual do ApolloAuth, seção 7](https://github.com/apollo-csc/apollo-auth/blob/apollo-532-manual-cliente/docs/manual-cliente/README.md#7-problemas-comuns-e-o-que-fazer). |
+| A tela volta para o login | Saia, feche o navegador e entre de novo. Se continuar, veja o [manual do ApolloAuth, seção 7](https://github.com/apollo-csc/apollo-auth/blob/main/docs/manual-cliente/README.md#7-problemas-comuns-e-o-que-fazer). |
 | Algumas palavras aparecem em inglês | Nem tudo foi traduzido ainda. Funciona do mesmo jeito. |
 
 ## 8. Como pedir suporte
