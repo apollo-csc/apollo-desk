@@ -8,3 +8,7 @@ _*.css
 _*.js
 _*.html
 _*.log
+
+# dados de operacao lidos pelos scripts de deploy (no repositorio fica so o .exemplo.json)
+caixa-equipe.json
+admins-gerais.json

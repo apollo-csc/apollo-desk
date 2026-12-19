@@ -1,6 +1,7 @@
 # ApolloDesk — povoa o lab com dados de demonstração para navegar e avaliar o produto.
 #
 # Rodar:   docker exec apollo-desk-rails bundle exec rails runner /tmp/seed-demo.rb
+#          (opcional) -e ADMIN_EMAIL=<e-mail> escolhe o administrador; sem ele, o primeiro usuário
 # Limpar:  docker exec apollo-desk-rails bundle exec rails runner /tmp/limpa-demo.rb
 #
 # TUDO que este script cria leva additional_attributes['demo'] = true (ou o
@@ -8,15 +9,19 @@
 # ao limpa-demo apagar com cirurgia em vez de truncar tabela — e é o que
 # garante que nenhum dado real seja levado junto quando o lab virar produção.
 #
-# Os diálogos são de atendimento REAL da Apollo (dúvida de fatura, suporte de
-# e-mail, lead de site, reclamação). Dado de demonstração genérico não mostra
-# se o produto serve: só conversa parecida com a verdadeira revela se a caixa
-# de entrada, os rótulos e a atribuição fazem sentido.
+# As pessoas, os telefones e os diálogos são FICTÍCIOS, e precisam continuar
+# assim: nunca copie atendimento de verdade para cá. Os telefones usam o DDD 00,
+# que não existe. Os assuntos (e-mail, fatura, lead, acesso) são os comuns de um
+# suporte, para a caixa, os rótulos e a atribuição serem avaliados com sentido.
+#
+# Quem já rodou uma versão anterior: rode o limpa-demo.rb antes, senão os
+# contatos antigos ficam ao lado dos novos.
 
 account = Account.first
 raise 'Nenhuma conta encontrada — faça o onboarding primeiro.' if account.nil?
 
-admin = User.find_by(email: 'leonardo@apollosolution.com.br') || User.first
+admin_email = ENV['ADMIN_EMAIL'].presence
+admin = admin_email ? User.find_by(email: admin_email) : User.first
 raise 'Nenhum usuário encontrado.' if admin.nil?
 
 puts "Conta: #{account.name} (##{account.id}) · admin: #{admin.name}"
@@ -26,8 +31,8 @@ DEMO = { 'demo' => true }.freeze
 # Atribuição só faz sentido com mais de uma pessoa: com um agente só, a coluna
 # "Atribuído a" é sempre a mesma e não dá para avaliar o roteamento.
 AGENTES = [
-  { name: 'Clarice Castelhano', email: 'demo.clarice@apollosolution.com.br' },
-  { name: 'Guilherme Barbosa',  email: 'demo.guilherme@apollosolution.com.br' }
+  { name: 'Agente Exemplo 1', email: 'demo.agente1@apollosolution.com.br' },
+  { name: 'Agente Exemplo 2', email: 'demo.agente2@apollosolution.com.br' }
 ].freeze
 
 # O Chatwoot valida senha: mínimo de tamanho + 1 maiúscula + 1 especial.
@@ -120,58 +125,58 @@ end
 # ── Conversas ────────────────────────────────────────────────────────────────
 # [quem, telefone, caixa, status, rótulos, agente, dias_atras, [[direção, texto], ...]]
 DIALOGOS = [
-  ['Marina Alvarenga', '+5511987650001', :api, :open, %w[demo-urgente demo-suporte], 0, 0, [
-    [:in,  'Bom dia! O e-mail da nossa equipe parou de chegar desde ontem à noite.'],
-    [:out, 'Bom dia, Marina! Já estou olhando. Consegue confirmar se é só o e-mail ou o acesso ao Apollo Cloud também caiu?'],
-    [:in,  'Só o e-mail. O Cloud abre normal.'],
-    [:out, 'Perfeito, isso ajuda a isolar. Vou verificar a fila de entrega do servidor e te retorno em até 30 minutos.'],
-    [:in,  'Obrigada! É urgente porque o financeiro depende disso pro fechamento.']
+  ['Contato Exemplo 01', '+5500900000001', :api, :open, %w[demo-urgente demo-suporte], 0, 0, [
+    [:in,  'Bom dia! O e-mail da equipe parou de chegar.'],
+    [:out, 'Bom dia! Já estou olhando. O acesso aos arquivos também parou ou é só o e-mail?'],
+    [:in,  'Só o e-mail.'],
+    [:out, 'Obrigado, isso ajuda. Vou verificar a fila de entrega e retorno em até 30 minutos.'],
+    [:in,  'Certo, fico no aguardo. É urgente.']
   ]],
-  ['Ricardo Penteado', '+5511987650002', :widget, :open, %w[demo-lead], 1, 0, [
-    [:in,  'Oi, vi o site de vocês. Atendem empresa com 40 funcionários?'],
-    [:out, 'Olá, Ricardo! Atendemos sim — esse é exatamente o nosso porte típico. Posso entender melhor o que você precisa?'],
-    [:in,  'Basicamente e-mail profissional e um lugar pra guardar arquivo que não seja o Drive.'],
-    [:out, 'É o combo mais pedido. Consigo te mandar uma proposta hoje ainda. Qual o melhor e-mail?']
+  ['Contato Exemplo 02', '+5500900000002', :widget, :open, %w[demo-lead], 1, 0, [
+    [:in,  'Olá, vi o site. Vocês atendem empresas do meu porte?'],
+    [:out, 'Olá! Atendemos, sim. O que você precisa?'],
+    [:in,  'E-mail profissional e um lugar para guardar arquivos.'],
+    [:out, 'Consigo enviar uma proposta. Qual é o melhor e-mail?']
   ]],
-  ['Juliana Prado', '+5511987650003', :email, :pending, %w[demo-financeiro], 1, 1, [
-    [:in,  'Recebi a fatura de agosto com valor diferente do mês passado. Podem verificar?'],
-    [:out, 'Oi, Juliana! Verifiquei aqui: em agosto entraram 3 caixas de e-mail novas que foram solicitadas dia 12. A diferença é proporcional a elas.'],
-    [:in,  'Ah, faz sentido. Consegue me mandar o detalhamento pra eu repassar pra contabilidade?']
+  ['Contato Exemplo 03', '+5500900000003', :email, :pending, %w[demo-financeiro], 1, 1, [
+    [:in,  'A fatura veio com valor diferente do mês passado. Podem verificar?'],
+    [:out, 'Verifiquei: a diferença é de um item incluído durante o mês.'],
+    [:in,  'Entendi. Pode enviar o detalhamento?']
   ]],
-  ['Anderson Vasques', '+5511987650004', :api, :resolved, %w[demo-suporte], 0, 3, [
-    [:in,  'Não consigo entrar no sistema, diz senha inválida.'],
-    [:out, 'Olá, Anderson! Vou disparar um link de redefinição para o seu e-mail corporativo agora.'],
-    [:in,  'Chegou, consegui entrar. Valeu!'],
-    [:out, 'Ótimo! Vou encerrar o atendimento então. Qualquer coisa é só chamar.']
+  ['Contato Exemplo 04', '+5500900000004', :api, :resolved, %w[demo-suporte], 0, 3, [
+    [:in,  'Não consigo entrar no sistema.'],
+    [:out, 'Olá! Vou enviar um link para redefinir a senha.'],
+    [:in,  'Consegui entrar, obrigado.'],
+    [:out, 'Ótimo! Vou encerrar o atendimento.']
   ]],
-  ['Patrícia Nogueira', '+5511987650005', :widget, :open, %w[demo-onboarding], 1, 1, [
-    [:in,  'Terminamos a migração dos arquivos. Falta treinar o time, tem material?'],
-    [:out, 'Temos! Mando o guia rápido em PDF e podemos marcar uma call de 40 minutos com a equipe.'],
-    [:in,  'A call seria ótima. Quinta de manhã funciona?']
+  ['Contato Exemplo 05', '+5500900000005', :widget, :open, %w[demo-onboarding], 1, 1, [
+    [:in,  'Terminamos a migração. Há material de treinamento?'],
+    [:out, 'Há, sim. Envio o guia rápido e podemos marcar uma conversa com a equipe.'],
+    [:in,  'Pode ser nesta semana?']
   ]],
-  ['Eduardo Sampaio', '+5511987650006', :api, :open, %w[demo-urgente], 0, 0, [
-    [:in,  'Pessoal, o site do cliente saiu do ar. Vocês conseguem olhar?'],
-    [:out, 'Estou verificando agora, Eduardo.']
+  ['Contato Exemplo 06', '+5500900000006', :api, :open, %w[demo-urgente], 0, 0, [
+    [:in,  'O site de exemplo está fora do ar. Podem olhar?'],
+    [:out, 'Estou verificando agora.']
   ]],
-  ['Camila Rezende', '+5511987650007', :email, :resolved, %w[demo-financeiro], 1, 6, [
-    [:in,  'Preciso da nota fiscal de julho para o fechamento.'],
-    [:out, 'Segue em anexo, Camila. Qualquer divergência me avisa.'],
-    [:in,  'Recebido, obrigada!']
+  ['Contato Exemplo 07', '+5500900000007', :email, :resolved, %w[demo-financeiro], 1, 6, [
+    [:in,  'Preciso da nota fiscal do mês passado.'],
+    [:out, 'Segue em anexo. Se houver divergência, é só avisar.'],
+    [:in,  'Recebido, obrigado.']
   ]],
-  ['Fernando Bittencourt', '+5511987650008', :widget, :pending, %w[demo-lead], 0, 2, [
-    [:in,  'Quanto fica pra 12 usuários?'],
-    [:out, 'Depende do que entra no pacote. Você precisa só de e-mail ou também de armazenamento e gestão de projetos?'],
-    [:in,  'Os três.']
+  ['Contato Exemplo 08', '+5500900000008', :widget, :pending, %w[demo-lead], 0, 2, [
+    [:in,  'Quanto custa o plano para uma equipe pequena?'],
+    [:out, 'Depende do pacote. Você precisa só de e-mail ou também de armazenamento?'],
+    [:in,  'Dos dois.']
   ]],
-  ['Tatiana Muniz', '+5511987650009', :api, :open, %w[demo-suporte demo-onboarding], 1, 0, [
-    [:in,  'O celular do meu time não está sincronizando os arquivos.'],
-    [:out, 'Oi, Tatiana! É em Android ou iPhone? E o app está atualizado?'],
-    [:in,  'iPhone, e acho que não atualizamos faz tempo.'],
-    [:out, 'Provavelmente é isso. Pede pra atualizarem e me diz se resolveu.']
+  ['Contato Exemplo 09', '+5500900000009', :api, :open, %w[demo-suporte demo-onboarding], 1, 0, [
+    [:in,  'O celular não está sincronizando os arquivos.'],
+    [:out, 'O aplicativo está atualizado?'],
+    [:in,  'Acho que não.'],
+    [:out, 'Atualize, por favor, e me diga se resolveu.']
   ]],
-  ['Marcelo Assunção', '+5511987650010', :email, :open, [], 0, 4, [
-    [:in,  'Boa tarde, gostaria de entender melhor a política de backup de vocês.'],
-    [:out, 'Boa tarde, Marcelo! Fazemos cópia diária com retenção e uma cópia fora do servidor principal. Posso detalhar por escrito se ajudar.']
+  ['Contato Exemplo 10', '+5500900000010', :email, :open, [], 0, 4, [
+    [:in,  'Gostaria de entender a política de backup.'],
+    [:out, 'Posso enviar a descrição por escrito. Serve?']
   ]]
 ].freeze
 

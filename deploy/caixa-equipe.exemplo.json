@@ -1,0 +1,7 @@
+{
+  "conta": 0,
+  "salas": [
+    { "nome": "Sala Exemplo 1", "usuarios": [0] },
+    { "nome": "Sala Exemplo 2", "usuarios": [0, 0] }
+  ]
+}
