@@ -41,11 +41,14 @@
 require 'set'
 require 'json'
 
-ASSETS   = '/app/public/vite/assets'.freeze
-MANIFEST = '/app/public/vite/.vite/manifest.json'.freeze
-DESK     = '/app/public/apollo-tema/desk.css'.freeze
+# REBRAND_RAIZ só existe para o teste (deploy/testa-rebrand-cores.rb) rodar fora da
+# imagem; na montagem fica o padrão.
+RAIZ     = ENV.fetch('REBRAND_RAIZ', '/app/public').freeze
+ASSETS   = "#{RAIZ}/vite/assets".freeze
+MANIFEST = "#{RAIZ}/vite/.vite/manifest.json".freeze
+DESK     = "#{RAIZ}/apollo-tema/desk.css".freeze
 # Registro do que foi gerado. O modo de conferência (abaixo) lê daqui.
-REGISTRO = '/app/public/apollo-tema/rebrand-cores.json'.freeze
+REGISTRO = "#{RAIZ}/apollo-tema/rebrand-cores.json".freeze
 
 # REBRAND_SO_CONFERIR=1 não troca nada: só roda o guarda sobre o que já está lá.
 # Serve para testar que o guarda ainda reprova um azul antigo plantado.
@@ -305,9 +308,16 @@ PROTEGIDOS = [
   /\[(?:\{name:"[A-Z]+",value:"#\h{6}"\},){5,}\{name:"[A-Z]+",value:"#\h{6}"\}\],[\w$]+="#\h{6}"/
 ].freeze
 
+NOMES_PROTEGIDOS = [
+  'paleta do seletor de cor', 'cor padrão do widget',
+  'cor inicial da central de ajuda', 'cores do ícone de categoria'
+].freeze
+
 trocas = Hash.new(0)
 total = 0
 achados_protegidos = Hash.new(0)
+# Como cada trecho protegido ficou depois da troca, para o guarda do fim.
+saida_protegidos = Hash.new { |h, k| h[k] = [] }
 
 unless SO_CONFERIR
   Dir["#{ASSETS}/*.css"].sort.each do |arq|
@@ -353,6 +363,7 @@ unless SO_CONFERIR
           conv, n = converte(trecho, escuro: false, trocas: trocas, publico: true)
           total += n
           guardados << conv
+          saida_protegidos[i] << conv
           "@@APOLLO_PROTEGIDO_#{guardados.size - 1}@@"
         end
       end
@@ -379,6 +390,15 @@ unless SO_CONFERIR
   abort "ERRO: cor padrão do widget achada #{achados_protegidos[1]} vezes (esperava 1)." unless achados_protegidos[1] == 1
   abort "ERRO: cor inicial da central de ajuda achada #{achados_protegidos[2]} vezes (esperava 1)." unless achados_protegidos[2] == 1
   abort "ERRO: cores do ícone de categoria achadas #{achados_protegidos[3]} vezes (esperava 1)." unless achados_protegidos[3] == 1
+
+  # Guarda dos trechos protegidos: nenhum pode sair com a cor do tema (ex.: a central
+  # de ajuda nova nascendo com o turquesa do Desk, que tem pouco contraste na página
+  # pública). Vale mesmo que a cor de origem já venha igual à do tema numa versão nova.
+  cores_do_tema = GERADAS.map { |c| format('#%02x%02x%02x', *c) }
+  saida_protegidos.each do |i, trechos|
+    achou = cores_do_tema.select { |c| trechos.any? { |t| t.downcase.include?(c) } }
+    abort "ERRO: #{NOMES_PROTEGIDOS[i]} saiu com a cor do tema (#{achou.join(' ')})." unless achou.empty?
+  end
 
   File.write(REGISTRO, JSON.pretty_generate(
     'origem' => ORIGEM,
