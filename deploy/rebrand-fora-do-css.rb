@@ -7,7 +7,7 @@
 # O rebrand-cores.rb varre `public/vite/assets/*.css`. Isso deixou de fora três
 # famílias de arquivo, e o defeito só apareceu quando o Leonardo instalou o PWA
 # em 02/set: a janela abria AZUL e escrita "Chatwoot", mesmo com o app inteiro
-# verde por dentro.
+# na cor da Apollo por dentro.
 #
 #   1. public/manifest.json  — name/short_name "Chatwoot" e as duas cores do PWA.
 #      É daqui que sai o título da janela do app instalado e a cor da tela antes
@@ -23,7 +23,7 @@
 # Nos assets há dezenas de cores em SVG embutido com o hex URL-encoded
 # (`%23rrggbb`): bandeiras de país do seletor de telefone, verde do WhatsApp,
 # logos de parceiro. Várias caem dentro da faixa de "azul" — `%233E63DD` tem
-# matiz 226 e passaria no teste. Repintar bandeira de verde seria um defeito
+# matiz 226 e passaria no teste. Repintar bandeira seria um defeito
 # pior que o que estamos consertando, e não dá para verificar uma a uma.
 # Então aqui a troca é NOMINAL: só os azuis que comprovadamente são do
 # Chatwoot.
@@ -32,18 +32,30 @@ require 'fileutils'
 
 AZUIS_DO_CHATWOOT = %w[2781f6 1f93ff].freeze
 
-# O primário do app depois do rebrand (--blue-9 no tema claro), conferido no CSS
-# construído. Usar outro verde faria o PWA destoar do próprio app.
-VERDE = '#058546'.freeze
+# --destaque do tema claro, lido de brand/tema/desk.css. Usar outro tom faria o
+# aplicativo instalado destoar do próprio app.
+BASE = File.read('/app/public/apollo-tema/apollo-puro.css').freeze
+DESTAQUE = File.read('/app/public/apollo-tema/desk.css')[/--destaque:\s*(#\h{6});/, 1].freeze
+# Fundo da tela de abertura do aplicativo instalado: --background do tema claro.
+FUNDO = BASE[/--background:\s*(#\h{6});/, 1].freeze
+abort 'ERRO: --destaque ou --background nao encontrado no tema.' unless DESTAQUE && FUNDO
 NOME = 'ApolloDesk'.freeze
 
-def troca_azuis(texto)
+# E-mails ficam com a identidade atual nesta entrega (APOLLO-680, decisão de 19/12/2026):
+# o azul do Chatwoot neles continua virando o verde de antes. O mesmo vale para as
+# páginas que o cliente final vê (widget, pesquisa e central de ajuda); a lista delas
+# vem do registro gravado pelo rebrand-cores.rb.
+VERDE_ANTERIOR = '#058546'.freeze
+require 'json'
+PUBLICOS = JSON.parse(File.read('/app/public/apollo-tema/rebrand-cores.json'))['publicos'].freeze
+
+def troca_azuis(texto, cor = DESTAQUE)
   n = 0
   AZUIS_DO_CHATWOOT.each do |azul|
     # Pega #2781F6, %232781f6 e 2781F6 solto, em qualquer caixa.
     texto = texto.gsub(/(#|%23)?#{azul}/i) do |achado|
       n += 1
-      achado.start_with?('%23') ? "%23#{VERDE.delete('#')}" : VERDE
+      achado.start_with?('%23') ? "%23#{cor.delete('#')}" : cor
     end
   end
   [texto, n]
@@ -85,10 +97,10 @@ total += edita('public/manifest.json', 'manifest.json: nome, cores e ícone 512'
     n += 1
   end
 
-  %w[theme_color background_color].each do |campo|
-    next if m[campo].to_s.casecmp(VERDE).zero?
+  { 'theme_color' => DESTAQUE, 'background_color' => FUNDO }.each do |campo, cor|
+    next if m[campo].to_s.casecmp(cor).zero?
 
-    m[campo] = VERDE
+    m[campo] = cor
     n += 1
   end
 
@@ -113,8 +125,9 @@ end
 # Em 15/set o Chrome do Leonardo ainda oferecia "Instale o app: Chatwoot", azul,
 # com o servidor entregando ApolloDesk verde. A saída é a mesma das logos (-v4 no
 # nome): arquivo NOVO, que ninguém tem em cache. O /manifest.json continua
-# existindo para quem já apontava para ele.
-MANIFEST_VERSIONADO = 'manifest-apollodesk-v2.json'.freeze
+# existindo para quem já apontava para ele. O v3 é o do tema turquesa (APOLLO-689):
+# o v2 pode estar em cache com o verde antigo.
+MANIFEST_VERSIONADO = 'manifest-apollodesk-v3.json'.freeze
 FileUtils.cp('public/manifest.json', "public/#{MANIFEST_VERSIONADO}")
 puts "  + public/#{MANIFEST_VERSIONADO} (cópia versionada)"
 total += edita('app/views/layouts/vueapp.html.erb', 'vueapp.html.erb: <link rel=manifest> versionado') do |s|
@@ -128,7 +141,7 @@ end
 
 # 3) Os e-mails ─────────────────────────────────────────────────────────────
 Dir['app/views/layouts/mailer/*', 'app/views/devise/mailer/*'].select { |f| File.file?(f) }.sort.each do |arq|
-  total += edita(arq, "e-mail: #{File.basename(arq)}") { |s| troca_azuis(s) }
+  total += edita(arq, "e-mail: #{File.basename(arq)}") { |s| troca_azuis(s, VERDE_ANTERIOR) }
 end
 
 # 4) O painel de superadmin ─────────────────────────────────────────────────
@@ -146,7 +159,7 @@ Dir['public/vite/assets/*.css'].sort.each do |arq|
     achados = AZUIS_DO_CHATWOOT.sum { |a| s.scan(/%23#{a}/i).size }
     next [s, 0] if achados.zero?
 
-    troca_azuis(s)
+    PUBLICOS.include?(File.basename(arq)) ? troca_azuis(s, VERDE_ANTERIOR) : troca_azuis(s)
   end
   total += n
 end
