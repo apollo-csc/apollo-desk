@@ -1,0 +1,88 @@
+# CI do ApolloDesk (APOLLO-736).
+# Só confere o código e monta a imagem localmente no runner: não publica imagem,
+# não usa segredo, não fala com servidor nem com produção.
+# Os roteiros deploy/testa-*.rb NÃO rodam aqui: eles precisam do banco de verdade
+# (rails runner dentro da imagem no servidor).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - master
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sintaxe:
+    name: Sintaxe (Ruby, JS, Python, shell)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Ruby (ruby -c)
+        run: |
+          ruby --version
+          for f in $(git ls-files '*.rb'); do
+            ruby -c "$f" > /dev/null || { echo "ERRO em $f"; exit 1; }
+          done
+          echo "Ruby ok"
+
+      - name: JavaScript (node --check)
+        run: |
+          for f in $(git ls-files '*.js'); do
+            node --check "$f" || { echo "ERRO em $f"; exit 1; }
+          done
+          echo "JS ok"
+
+      - name: Python e shell
+        run: |
+          for f in $(git ls-files '*.py'); do python3 -m py_compile "$f"; done
+          for f in $(git ls-files '*.sh'); do bash -n "$f"; done
+          echo "Python e shell ok"
+
+  imagem:
+    name: Build da imagem (fumaça)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: sintaxe
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Os patches do Dockerfile falham o build quando não acham o trecho do
+      # Chatwoot que alteram: o build é o teste de que todos ainda se aplicam.
+      - name: Build (sem push)
+        run: docker build -f deploy/Dockerfile -t apollo-desk:ci .
+
+      - name: Fumaça na imagem
+        run: |
+          docker run --rm --entrypoint sh apollo-desk:ci -c '
+            set -e
+            for f in /app/public/apollodesk/inspetor.js /app/public/apollodesk/campanhas.js \
+                     /app/public/apollodesk/variaveis-modelo.js /app/public/brand-assets/logo.svg \
+                     /app/public/apollo-login/login-apollo.js; do
+              test -f "$f" || { echo "faltou $f"; exit 1; }
+            done
+            ruby -c /app/config/initializers/apollo_rota_token.rb
+            ruby -c /app/config/initializers/apollo_espelho_enviados.rb
+            ruby -c /app/app/controllers/apollo/api/v1/tokens_controller.rb
+            echo "imagem ok"
+          '
