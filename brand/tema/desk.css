@@ -1,0 +1,24 @@
+/* Gerado por scripts/gerar.mjs a partir de tokens/sistemas.json. Não edite à mão. */
+/* ApolloDesk: Turquesa. Regra de 19/12/2026: cor própria do sistema em botão principal, link, foco e destaques. */
+:root {
+  --destaque: #17b5b5;
+  --destaque-texto: #0a0a0a;
+  --destaque-hover: #15a8a8;
+  --destaque-ativo: #149f9f;
+  --destaque-link: #0b6b6b;
+  --destaque-foco: #0b6b6b;
+  --destaque-suave: #d6f1f0;
+
+  /* Só o fundo da capa do login, igual no claro e no escuro. Nunca em botão, link ou foco. */
+  --capa-fundo: #036e6e;
+}
+
+.dark {
+  --destaque: #17b5b5;
+  --destaque-texto: #0a0a0a;
+  --destaque-hover: #33bebe;
+  --destaque-ativo: #4ac5c5;
+  --destaque-link: #5fd6d6;
+  --destaque-foco: #5fd6d6;
+  --destaque-suave: #0f2a2a;
+}

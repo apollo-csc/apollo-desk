@@ -26,6 +26,9 @@ Apollo**, confirmado pelo Leonardo em 01/set/2026. Vieram do kit de marca, via
 `apollo-mail-webui`, e são as mesmas usadas no ApolloAuth e no ApolloMail — é o que mantém
 os três logins com a mesma identidade.
 
+As capas do login (`painel-608x768-v2`, `faixa-390x160-v2` e `faixa-larga-860x160-v2`) são arte da
+Apollo, aprovada em 19/12/2026 (APOLLO-680).
+
 ## Marca Apollo
 
 Os demais ativos em `brand/` (ícone, lockups, favicons) são marca da Apollo Solution,

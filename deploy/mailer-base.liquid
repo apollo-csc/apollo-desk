@@ -14,13 +14,13 @@
   (`choose_layout`) e, sem "branded email layout" ligado na caixa, a resposta
   ao cliente final sai SEM casca nenhuma — só o texto. Isso é de propósito e
   continua assim: e-mail de atendimento tem de parecer resposta de pessoa, e a
-  identidade ali seria a do CLIENTE (Dagostino, CD Tech...), nunca a da Apollo.
+  identidade ali seria a da empresa atendida, nunca a da Apollo.
 
-  ⚠️ POR QUE DÁ PARA ESCURECER SEM MEXER NOS 30 MODELOS INTERNOS:
+  ⚠️ QUEM DÁ COR AOS 30 MODELOS INTERNOS É ESTA CASCA:
   eles são HTML nu (`<p>Hi {{user.available_name}},</p>`), sem cor própria —
   conferido: só 2 dos 30 cravam `color:`. Quem define tipografia e cor é esta
-  casca. Se um modelo novo vier com cor fixa, vai aparecer texto escuro sobre
-  fundo escuro; é o ponto a checar ao subir de versão do Chatwoot.
+  casca. Se um modelo novo vier com cor fixa, ela pode não combinar com o fundo
+  e o card definidos aqui; é o ponto a checar ao subir de versão do Chatwoot.
 
   Variáveis do Chatwoot preservadas (não renomear):
     content_for_layout        o corpo do e-mail

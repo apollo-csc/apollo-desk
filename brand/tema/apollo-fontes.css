@@ -1,0 +1,17 @@
+/* Gerado por scripts/gerar.mjs a partir de tokens/tema.json. Não edite à mão. */
+/* Só a regra: os arquivos entram na publicação, fora do git. Outro caminho? Não
+   carregue este arquivo; declare as duas regras no CSS do sistema. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fontes/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fontes/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
