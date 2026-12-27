@@ -206,9 +206,19 @@ body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submi
 body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submit'] span { color: #ffffff; }
 /* APOLLO-712 (Leonardo, 27/12/2026): "Continuar" e "Entrar" locais sempre pretos com texto branco, nos dois temas.
    No escuro, contorno cinza para o preto não sumir no fundo. "Continuar com ApolloAuth" não muda. */
+/* APOLLO-712 (Leonardo, 27/12/2026, comentário 7752f8c1): no tema escuro o botão é branco com texto preto. */
 :is(html.dark body, body.dark).apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submit'] {
-  border-color: #6d6d6a;
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
 }
+:is(html.dark body, body.dark).apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submit']:hover:not(:disabled) {
+  background: #e5e5e5;
+}
+:is(html.dark body, body.dark).apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submit']:active:not(:disabled) {
+  background: #d4d4d4;
+}
+:is(html.dark body, body.dark).apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submit'] span { color: #0a0a0a; }
 
 body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button:not([type='submit']) {
   background: none;
