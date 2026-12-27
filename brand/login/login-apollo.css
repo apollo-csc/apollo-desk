@@ -213,10 +213,10 @@ body.apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submi
   border-color: #ffffff;
 }
 :is(html.dark body, body.dark).apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submit']:hover:not(:disabled) {
-  background: #e5e5e5;
+  background: #e6e6e3;
 }
 :is(html.dark body, body.dark).apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submit']:active:not(:disabled) {
-  background: #d4d4d4;
+  background: #d4d4d1;
 }
 :is(html.dark body, body.dark).apollo-login :is(main, .min-h-screen.bg-n-brand\/5) form button[type='submit'] span { color: #0a0a0a; }
 
