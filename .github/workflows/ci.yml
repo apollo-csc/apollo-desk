@@ -56,6 +56,9 @@ jobs:
           for f in $(git ls-files '*.sh'); do bash -n "$f"; done
           echo "Python e shell ok"
 
+      - name: Teste do tema automático (APOLLO-788)
+        run: node --test deploy/testes/apollo-788/tema-automatico.test.mjs
+
   imagem:
     name: Build da imagem (fumaça)
     runs-on: ubuntu-24.04

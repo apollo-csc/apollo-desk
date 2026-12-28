@@ -79,6 +79,33 @@
   };
 })();
 
+/*
+ * TEMA AUTOMÁTICO (APOLLO-788) — migração única, neste arquivo pelo mesmo motivo da guarda acima:
+ * é o único script nosso carregado SEM `defer`, então roda antes de o aplicativo ler a escolha.
+ * ---------------------------------------------------------------------------------
+ * O Desk (Chatwoot 4.17) já acompanha o claro ou o escuro do aparelho, sem recarregar, quando a
+ * escolha é "Sistema"; e guarda a escolha da pessoa (Sistema, Claro ou Escuro) em `color_scheme`,
+ * no armazenamento do navegador. O que faltava: quem tinha Claro ou Escuro gravado de antes.
+ *
+ * O que isto faz: UMA vez por navegador, apaga a escolha antiga (o Desk volta a "Sistema") e grava
+ * a marca `apollo_tema_migrado`. Com a marca presente não toca em mais nada: a escolha que a pessoa
+ * fizer depois fica valendo. Para desfazer num navegador: escolher o tema de novo na tela.
+ */
+/* TEMA-AUTOMATICO:INICIO */
+(function () {
+  'use strict';
+  var MARCA = 'apollo_tema_migrado';
+  var ESCOLHA = 'color_scheme';
+  try {
+    var guarda = window.localStorage;
+    if (!guarda || guarda.getItem(MARCA)) return;
+    guarda.removeItem(ESCOLHA);
+    guarda.removeItem(ESCOLHA + ':ts');
+    guarda.setItem(MARCA, '1');
+  } catch (e) { /* armazenamento bloqueado: sem escolha gravada o Desk já abre em "Sistema" */ }
+})();
+/* TEMA-AUTOMATICO:FIM */
+
 (function () {
   'use strict';
 
